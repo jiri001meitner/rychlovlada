@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Kontrola projektu rychlovlada (skill zakladani-repozitare v linuxadm):
+#  - změněné soubory (s --all celý repozitář): shellcheck, ruff, pylint při .pylintrc
+#    a limit délky (scripts/agent_guard/guard_project_check.py, kopie z linuxadm),
+#  - build webu Jekyllem do dočasného adresáře (jako CI).
+#
+#   scripts/check.sh          # změny proti HEAD
+#   scripts/check.sh --all    # celý repozitář (přehled dluhu)
+set -Eeuo pipefail
+
+main() {
+  local root
+  root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+  python3 "${root}/scripts/agent_guard/guard_project_check.py" "${root}" "$@"
+  local site
+  site="$(mktemp -d)"
+  local result=0
+  (cd -- "${root}" && bundle exec jekyll build --quiet -d "${site}") || result=$?
+  rm -rf -- "${site}"
+  return "${result}"
+}
+
+main "$@"
