@@ -35,6 +35,11 @@ podle pravidel projektu.
 - Ruční kontroly (klávesnice, 200 %, 320 px, rozestupy textu, čtečka
   obrazovky) proveď, nebo je nahlas jako NOT TESTED. Nikdy je
   neodhaduj.
+- Čtečku obrazovky testuj nástrojem `check:screenreader` (Orca + AT-SPI
+  v izolované relaci, `~/weby/mordecAI`, jeho moduly `scripts/ctecka/`
+  i pro jiný web; `~/weby/knowledge/ctecka-obrazovky-orca.md`). PASS jen
+  s texty, které Orca podle svého ladicího logu vyslovila, ne podle
+  hlasitosti záznamu.
 
 ## 3. Zpráva
 
