@@ -4,3 +4,7 @@ node_modules
 Gemfile.lock
 *.gem
 seznam_api_key
+
+# Python
+__pycache__/
+*.py[co]
