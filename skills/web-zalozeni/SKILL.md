@@ -55,6 +55,11 @@ Připrav nástroje pro úplný protokol z `overovani.md` jen v rozsahu, který
 projekt potřebuje, a příkazy zapiš do faktů projektu. Nepřidávej
 závislosti, které by duplikovaly existující nástroje.
 
+Určí-li web vlastní písma, zařaď do testů projektu kontrolu obou variant
+(`kontrola_pisem.py`, skill `web-uprava`, oddíl 4) a určená písma zapiš
+do faktů projektu. Do testů patří i `kontrola_puvodu.py` (žádné externí
+CDN; vlastní CDN a schválené služby jen z faktů projektu).
+
 ## 5. Před prvním vydáním
 
 Proveď úplný protokol podle skillu `web-overeni`.

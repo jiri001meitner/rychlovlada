@@ -16,9 +16,43 @@ metadata:
       - "**/*.svelte"
       - "**/*.njk"
       - "**/*.liquid"
+      - "**/*.woff2"
+      - "**/*.woff"
+      - "**/*.ttf"
+      - "**/*.otf"
     requires:
       - "~/weby/knowledge/standardy/zakladni-pravidla.md"
       - "~/weby/knowledge/standardy/INDEX.md"
+    verify:
+      - paths:
+          - "**/*.css"
+          - "**/*.scss"
+          - "**/*.woff2"
+          - "**/*.woff"
+          - "**/*.ttf"
+          - "**/*.otf"
+          - {glob: "**/*.html", contains: "font-family|@font-face"}
+          - {glob: "**/*.html.j2", contains: "font-family|@font-face"}
+          - {glob: "**/*.astro", contains: "font-family|@font-face"}
+          - {glob: "**/*.vue", contains: "font-family|@font-face"}
+          - {glob: "**/*.svelte", contains: "font-family|@font-face"}
+          - {glob: "**/*.jsx", contains: "font-family|@font-face"}
+          - {glob: "**/*.tsx", contains: "font-family|@font-face"}
+        commands: ['kontrola_pisem\.py', '\bpisma\.py\b']
+        message: "spusť kontrolu písem v obou variantách (skill web-uprava, oddíl 4: kontrola_pisem.py, u vpn-manageru pisma.py)"
+      - paths:
+          - {glob: "**/*.html", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.html.j2", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.astro", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.njk", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.liquid", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.jsx", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.tsx", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.vue", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.svelte", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
+          - {glob: "**/*.css", contains: "@import\\s+(url\\()?[\"']?(https?:)?//"}
+        commands: ['kontrola_puvodu\.py', '\bpuvod\.py\b']
+        message: "spusť kontrolu původu zdrojů (skill web-uprava, oddíl 4: kontrola_puvodu.py, u vpn-manageru puvod.py)"
 ---
 
 # Úprava webu nebo webového rozhraní
@@ -60,6 +94,32 @@ Spusť kontroly, které se týkají změny (oddíl „Přiměřenost“ v
 ověřovací skill (např. `test-ui-vpn-manager`, `verify-admin-ui`), postupuj
 podle něj. Úplný protokol (skill `web-overeni`) je povinný před prvním
 vydáním, po velké architektonické změně a u kritických procesů.
+
+**Písma** (pravidla v `architektura-a-vykon.md`, oddíl Fonty): po změně
+CSS, souborů písem nebo `font-family` spusť kontrolu obou variant, určená
+písma jdou z původu webu (žádná služba třetí strany), načtou se a vykreslují,
+a náhradní písmo nerozbije vzhled:
+
+```bash
+python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jednou
+/tmp/pwvenv/bin/python skills/web-uprava/scripts/kontrola_pisem.py \
+  http://127.0.0.1:<port>/ --expect "Archivo,Martian Mono" --out <snímky>
+```
+
+- Proti sestavenému webu přes HTTP server, ne `file://` (absolutní cesty
+  `/fonts/…` by se nenačetly).
+- Skript spouští Chromium bez fontů uživatele (vlastní `FONTCONFIG_FILE`),
+  proto nevadí, že má vývojář písma značky nainstalovaná.
+- Web s přihlášením volá `run()` z vlastního obalu (vzor
+  `skills/test-ui-vpn-manager/scripts/pisma.py`).
+- Snímky obou variant (`*_pisma.png`, `*_nahradni.png`) si prohlédni.
+- **Původ zdrojů** (`bezpecnost.md`): po přidání externího odkazu
+  (`src`/`href` na `https://…`, `@import`) a před vydáním spusť
+  `kontrola_puvodu.py URL … [--allow-origin <vlastní CDN>] [--allow-service
+  <schválená služba>]`. Obě volby ber jen z faktů projektu; službu, která
+  tam není (např. reCAPTCHA), nepřidávej do příkazu, ale nahlas uživateli.
+- Projekt má kontrolu zařazenou ve vlastních testech (např. `npm run
+  verify`); chybí-li, nahlas to a navrhni doplnění.
 
 ## 5. Nahlas výsledek
 
