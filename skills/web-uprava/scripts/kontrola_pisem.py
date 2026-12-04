@@ -182,10 +182,12 @@ def main() -> int:
     parser.add_argument("--out")
     parser.add_argument("--wait")
     parser.add_argument("--allow-origin", default="", help="vlastní CDN z faktů projektu, např. https://cdn.example.cz")
+    parser.add_argument("--storage-state", help="přihlášená relace (Playwright storageState JSON)")
     args = parser.parse_args()
     errors = run(args.urls, args.expect.split(","), args.allow.split(","),
                  [int(w) for w in args.widths.split(",")], args.schemes.split(","), args.out, wait_for=args.wait,
-                 origins=args.allow_origin.split(","))
+                 origins=args.allow_origin.split(","),
+                 context_kwargs={"storage_state": args.storage_state} if args.storage_state else None)
     for error in errors:
         print("  " + error)
     print(f"{len(errors)} chyb")

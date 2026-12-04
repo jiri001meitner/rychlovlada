@@ -118,8 +118,17 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   `kontrola_puvodu.py URL … [--allow-origin <vlastní CDN>] [--allow-service
   <schválená služba>]`. Obě volby ber jen z faktů projektu; službu, která
   tam není (např. reCAPTCHA), nepřidávej do příkazu, ale nahlas uživateli.
-- Projekt má kontrolu zařazenou ve vlastních testech (např. `npm run
-  verify`); chybí-li, nahlas to a navrhni doplnění.
+- **V testech projektu** obě kontroly spouští `spust_kontroly.sh` nad
+  sestaveným webem (vlastní HTTP server, venv s Playwrightem podle
+  `scripts/requirements.txt` v `~/.cache/web-kontroly`):
+  `bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "…"
+  --pages "/ /cs/"` jako `npm run check:pisma` v `verify`. Určená písma,
+  vlastní CDN a schválené služby ber z faktů projektu. Chybí-li krok
+  v testech projektu, nahlas to a doplň ho.
+- **Aplikace s přihlášením** (bez sestaveného webu): místo adresáře předej
+  adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
+  (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu
+  smazat; vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
 
 ## 5. Nahlas výsledek
 

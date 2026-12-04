@@ -80,8 +80,10 @@ def main() -> int:
     parser.add_argument("urls", nargs="+")
     parser.add_argument("--allow-origin", default="", help="vlastní CDN z faktů projektu, oddělené čárkou")
     parser.add_argument("--allow-service", default="", help="schválené služby z faktů projektu, oddělené čárkou")
+    parser.add_argument("--storage-state", help="přihlášená relace (Playwright storageState JSON)")
     args = parser.parse_args()
-    errors = run(args.urls, args.allow_origin.split(","), args.allow_service.split(","))
+    errors = run(args.urls, args.allow_origin.split(","), args.allow_service.split(","),
+                 context_kwargs={"storage_state": args.storage_state} if args.storage_state else None)
     for error in errors:
         print("  " + error)
     print(f"{len(errors)} nálezů")
