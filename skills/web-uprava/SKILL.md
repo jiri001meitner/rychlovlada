@@ -23,6 +23,13 @@ metadata:
     requires:
       - "~/weby/knowledge/standardy/zakladni-pravidla.md"
       - "~/weby/knowledge/standardy/INDEX.md"
+    revision:
+      - file: "~/weby/knowledge/standardy/INDEX.md"
+        pattern: 'Revize nejpozději: (\d{4}-\d{2}-\d{2})'
+        message: "Postup úplné revize: skills/revize-standardu-webu/SKILL.md (v linuxadm). Lhůtu bez revize smí odložit jen uživatel."
+      - file: "~/weby/knowledge/standardy/INDEX.md"
+        pattern: 'Kontrola zdrojů nejpozději: (\d{4}-\d{2}-\d{2})'
+        message: "Postup měsíční kontroly zdrojů: skills/revize-standardu-webu/SKILL.md, oddíl Měsíční kontrola zdrojů (v linuxadm). Lhůtu bez kontroly smí odložit jen uživatel."
     verify:
       - paths:
           - "**/*.css"

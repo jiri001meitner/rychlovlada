@@ -6,7 +6,7 @@ Pravidla jsou ve standardu ai-citelnost.md. Kontroluje:
 - odkazy: jen na origin webu, na existující stránku a na URL ze sitemap,
 - llms-full.txt: stejný nadpis a shrnutí, blok pro každou hlavní stránku,
 - oba soubory: UTF-8 bez BOM, LF, bez nedělitelných mezer,
-- robots.txt: roboti AI smějí na každou hlavní stránku i na oba soubory,
+- robots.txt: roboti AI (roboti_ai.json) smějí na každou hlavní stránku i na oba soubory,
 - žádná stránka nemá `noai` / `noimageai` v meta robots.
 
     python3 -I skills/web-uprava/scripts/kontrola_llms.py dist [--staging]
@@ -20,6 +20,7 @@ Návratový kód 1 při porušení. Jen standardní knihovna.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -29,9 +30,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from llms_soubory import LlmsTxt, hlavni_odkazy, origin, rozeber, soubor_pro_url
 
-ROBOTI_AI = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
-             "Claude-User", "PerplexityBot", "Google-Extended", "Applebot-Extended",
-             "CCBot", "Meta-ExternalAgent", "Bytespider", "Amazonbot")
+# Seznam robotů AI s datem ověření; aktualizuje ho měsíční kontrola zdrojů
+# (skill revize-standardu-webu, zdroje_stav.py).
+_ROBOTI = json.loads((Path(__file__).resolve().parent / "roboti_ai.json").read_text("utf-8"))
+ROBOTI_AI: tuple[str, ...] = tuple(_ROBOTI["roboti"])
+TOKENY_AI: tuple[str, ...] = tuple(_ROBOTI["tokeny"])
 NEVIDITELNE = re.compile("[\u00a0\u202f\u2007\u200b\u2060\ufeff]")
 NOAI = re.compile(r"<meta\b[^>]*name=[\"']?robots[\"']?[^>]*content=[\"'][^\"']*\bnoai|"
                   r"<meta\b[^>]*content=[\"'][^\"']*\bnoai[^>]*name=[\"']?robots", re.IGNORECASE)
@@ -85,8 +88,10 @@ def kontrola_robotu(dist: Path, adresy: list[str], chyby: list[str]) -> None:
     if not robots.is_file():
         chyby.append("robots.txt chybí")
     else:
+        text = robots.read_text("utf-8")
+        chyby += [f"robots.txt: preference proti AI {tok}" for tok in TOKENY_AI if tok in text]
         parser = RobotFileParser()
-        parser.parse(robots.read_text("utf-8").splitlines())
+        parser.parse(text.splitlines())
         for robot in ROBOTI_AI:
             zakazane = [u for u in adresy if not parser.can_fetch(robot, u)]
             if zakazane:
