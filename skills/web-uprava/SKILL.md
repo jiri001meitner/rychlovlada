@@ -144,7 +144,7 @@ kompresí ze sestaveného HTML. Kontrola patří do `verify` projektu:
 
 ```bash
 python3 -I skills/web-uprava/scripts/llms_full.py dist      # build, před kompresí
-python3 -I skills/web-uprava/scripts/kontrola_llms.py dist  # verify
+python3 -I skills/web-uprava/scripts/kontrola_llms.py dist  # verify (staging build: --staging)
 ```
 
 - Spouštěj nad produkčním buildem (kanonický origin v odkazech).
