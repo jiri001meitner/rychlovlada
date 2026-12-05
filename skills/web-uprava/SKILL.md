@@ -162,6 +162,34 @@ python3 -I skills/web-uprava/scripts/kontrola_llms.py dist  # verify (staging bu
 - Převod HTML na Markdown je jen v `html_markdown.py`; v projektu se
   nepíše znovu.
 
+**Texty pro lidi a pro AI** (pravidla v `zakladni-pravidla.md`, oddíl
+Jazyk, a `ai-citelnost.md`): po změně obsahu stránek, SSOT s texty
+(např. `stranky.yml`, `business.json`), `llms.txt` nebo popisů
+a metadat zkontroluj **sestavený výstup** (stránky, `llms.txt`,
+`llms-full.txt`, `title` a `description`), ne jen zdroj:
+
+1. Pravopis a gramatika: překlepy, shoda podmětu s přísudkem, čárky
+   (i ve spojkách „buď…, nebo“), pády („Vaši/Vaší“), mezery před
+   interpunkcí a chybějící mezery za ní.
+2. Typografie a místní formáty: pomlčky v rozsazích, data, časy, čísla,
+   měna; žádné strojové zápisy ze SSOT pro JSON-LD v textu
+   (`Mo-Fr 08:00-17:00`).
+3. Úplnost vět: útržky bez podmětu (nadpis ztracený při migraci),
+   zbytky navigace a výpisy kategorií, hlášky systému („Nenašli jsme
+   nic…“), zdvojený text.
+4. Fakta proti SSOT a mezi stránkami: roky, počty let, oblasti
+   působnosti, kontakty, ceny. Rozpor neopravuj odhadem, nahlas ho.
+5. Popisy v `llms.txt` a metadata: jedna věta, která odpovídá obsahu
+   stránky.
+
+**Křížová kontrola:** u změny textů ve více stránkách nebo celého SSOT
+s texty zadej kontrolu nejméně dvěma **nezávislým** recenzentům
+(subagentům), každému samostatně, bez tvých závěrů a bez výsledku
+druhého. Dostanou cestu k výstupu, seznam bodů 1–5 a pokyn hlásit
+nálezy s citací a návrhem opravy, nic neupravovat. Nálezy porovnej:
+shodné oprav, sporné posuď proti pravidlům a nejisté předlož uživateli.
+Ve zprávě uveď, kdo kontroloval a co našel.
+
 ## 5. Nahlas výsledek
 
 Ke každé provedené kontrole uveď PASS / FAIL / NOT TESTED / NOT APPLICABLE

@@ -5,7 +5,8 @@ Pravidla jsou ve standardu ai-citelnost.md. Kontroluje:
 - formát llms.txt (llmstxt.org v2.1 a naše upřesnění), velikost pod 10 kB,
 - odkazy: jen na origin webu, na existující stránku a na URL ze sitemap,
 - llms-full.txt: stejný nadpis a shrnutí, blok pro každou hlavní stránku,
-- oba soubory: UTF-8 bez BOM, LF, bez nedělitelných mezer,
+- oba soubory: UTF-8 bez BOM, LF, bez nedělitelných mezer a bez strojových
+  zápisů Schema.org v textu (otevírací doba „Mo-Fr 08:00-17:00“),
 - robots.txt: roboti AI (roboti_ai.json) smějí na každou hlavní stránku i na oba soubory,
 - žádná stránka nemá `noai` / `noimageai` v meta robots.
 
@@ -35,6 +36,9 @@ from llms_soubory import LlmsTxt, hlavni_odkazy, origin, rozeber, soubor_pro_url
 _ROBOTI = json.loads((Path(__file__).resolve().parent / "roboti_ai.json").read_text("utf-8"))
 ROBOTI_AI: tuple[str, ...] = tuple(_ROBOTI["roboti"])
 TOKENY_AI: tuple[str, ...] = tuple(_ROBOTI["tokeny"])
+# Otevírací doba ve tvaru Schema.org („Mo-Fr 08:00-17:00“) patří do JSON-LD, ne do textu.
+STROJOVE = re.compile(r"\b(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:[-,](?:Mo|Tu|We|Th|Fr|Sa|Su))*"
+                      r"\s+\d{2}:\d{2}-\d{2}:\d{2}\b")
 NEVIDITELNE = re.compile("[\u00a0\u202f\u2007\u200b\u2060\ufeff]")
 NOAI = re.compile(r"<meta\b[^>]*name=[\"']?robots[\"']?[^>]*content=[\"'][^\"']*\bnoai|"
                   r"<meta\b[^>]*content=[\"'][^\"']*\bnoai[^>]*name=[\"']?robots", re.IGNORECASE)
@@ -50,6 +54,8 @@ def precti(soubor: Path, chyby: list[str]) -> str:
         return ""
     if NEVIDITELNE.search(text.lstrip("\ufeff")):
         chyby.append(f"{soubor.name}: obsahuje nedělitelné nebo neviditelné mezery")
+    chyby += [f"{soubor.name}: strojový zápis Schema.org v textu: {m.group(0)}"
+              for m in STROJOVE.finditer(text)]
     return text
 
 

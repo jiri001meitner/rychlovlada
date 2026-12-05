@@ -38,6 +38,9 @@ existující nástroje projektu; ekvivalentní nástroj zapiš do zprávy.
 Výstupy logů a nástrojů, které mohou obsahovat tajemství, čti filtrované
 podle pravidel projektu.
 
+- Texty všech stránek, `llms.txt`, `llms-full.txt` a metadata zkontroluj
+  podle skillu `web-uprava`, oddíl 4 („Texty pro lidi a pro AI“), vždy
+  s křížovou kontrolou nezávislými recenzenty.
 - Výkon měř opakovaně a uveď medián, profil a throttling.
 - Ruční kontroly (klávesnice, 200 %, 320 px, rozestupy textu, čtečka
   obrazovky) proveď, nebo je nahlas jako NOT TESTED. Nikdy je
