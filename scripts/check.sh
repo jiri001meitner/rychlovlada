@@ -2,7 +2,7 @@
 # Kontrola projektu rychlovlada (skill zakladani-repozitare v linuxadm):
 #  - změněné soubory (s --all celý repozitář): shellcheck, ruff, pylint při .pylintrc
 #    a limit délky (scripts/agent_guard/guard_project_check.py, kopie z linuxadm),
-#  - build webu Jekyllem do dočasného adresáře (jako CI).
+#  - build webu Jekyllem do dočasného adresáře, llms-full.txt a kontrola llms.txt (jako CI).
 #
 #   scripts/check.sh          # změny proti HEAD
 #   scripts/check.sh --all    # celý repozitář (přehled dluhu)
@@ -16,6 +16,10 @@ main() {
   site="$(mktemp -d)"
   local result=0
   (cd -- "${root}" && bundle exec jekyll build --quiet -d "${site}") || result=$?
+  if [[ "${result}" -eq 0 ]]; then
+    python3 -I "${root}/skills/web-uprava/scripts/llms_full.py" "${site}" || result=$?
+    python3 -I "${root}/skills/web-uprava/scripts/kontrola_llms.py" "${site}" || result=$?
+  fi
   rm -rf -- "${site}"
   return "${result}"
 }

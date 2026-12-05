@@ -47,6 +47,13 @@ jobs:
       - name: Build Jekyll site
         run: bundle exec jekyll build -d ./_site
 
+      # llms-full.txt ze sestaveného HTML a kontrola llms.txt a robots.txt
+      # (~/weby/knowledge/standardy/ai-citelnost.md)
+      - name: llms-full.txt and llms.txt check
+        run: |
+          python3 -I skills/web-uprava/scripts/llms_full.py ./_site
+          python3 -I skills/web-uprava/scripts/kontrola_llms.py ./_site
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

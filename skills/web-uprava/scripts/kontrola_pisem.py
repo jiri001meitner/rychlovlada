@@ -156,7 +156,7 @@ def run(urls, expect, allow=(), widths=(360, 1440), schemes=("light", "dark"), o
                     label = f"{url} {width}px {scheme}"
                     shots = {}
                     for block in (False, True):
-                        ctx = br.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme,
+                        ctx = br.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme, reduced_motion="reduce",
                                              **(context_kwargs or {}))
                         page, failed = load(ctx, url, setup, block, wait_for, prepare and (lambda p, s=scheme: prepare(p, s)), own)
                         shots[block] = (measure(page), failed)

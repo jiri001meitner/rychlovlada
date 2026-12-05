@@ -53,6 +53,14 @@ metadata:
           - {glob: "**/*.css", contains: "@import\\s+(url\\()?[\"']?(https?:)?//"}
         commands: ['kontrola_puvodu\.py', '\bpuvod\.py\b']
         message: "spusť kontrolu původu zdrojů (skill web-uprava, oddíl 4: kontrola_puvodu.py, u vpn-manageru puvod.py)"
+      - paths:
+          - "**/llms.txt.ts"
+          - "**/llms.txt"
+          - "**/robots.txt.ts"
+          - "**/robots.txt"
+          - "**/scripts/postbuild.*"
+        commands: ['kontrola_llms\.py']
+        message: "spusť kontrolu llms.txt, llms-full.txt a robots.txt nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_llms.py)"
 ---
 
 # Úprava webu nebo webového rozhraní
@@ -129,6 +137,23 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
   (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu
   smazat; vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
+
+**`llms.txt` a `llms-full.txt`** (pravidla v `ai-citelnost.md`): `llms.txt`
+generuje projekt ze SSOT, `llms-full.txt` vzniká po buildu a před
+kompresí ze sestaveného HTML. Kontrola patří do `verify` projektu:
+
+```bash
+python3 -I skills/web-uprava/scripts/llms_full.py dist      # build, před kompresí
+python3 -I skills/web-uprava/scripts/kontrola_llms.py dist  # verify
+```
+
+- Spouštěj nad produkčním buildem (kanonický origin v odkazech).
+- Kontrola hlídá formát obou souborů, odkazy na existující stránky ze
+  sitemap, přístup robotů AI v `robots.txt` a `noai` ve stránkách.
+  Hlavičku `X-Robots-Tag` a blokování v infrastruktuře neověří: to je
+  NOT TESTED, dokud se nezkontroluje nasazený web.
+- Převod HTML na Markdown je jen v `html_markdown.py`; v projektu se
+  nepíše znovu.
 
 ## 5. Nahlas výsledek
 

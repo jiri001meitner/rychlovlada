@@ -1,0 +1,25 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+# /llms.txt ze _config.yml, stránek a článků podle ~/weby/knowledge/standardy/ai-citelnost.md
+# (llmstxt.org v2.1). /llms-full.txt vytvoří po buildu skills/web-uprava/scripts/llms_full.py.
+stranky: ["/", "/sluzby.html", "/about.html", "/contact.html"]
+---
+# {{ site.title }}
+
+> {{ site.description }}. Dílna: {{ site.streetAddress }}, {{ site.postalCode }} {{ site.addressLocality }}.
+
+- Provozovatel: {{ site.vedouci }}, IČO {{ site.ICO }}
+- Adresa: {{ site.streetAddress }}, {{ site.postalCode }} {{ site.addressLocality }}
+- Telefon: {{ site.telephone_long }}
+- Otevírací doba a její změny: v oddílu Aktuality, platí nejnovější článek
+- Jazyk webu: čeština
+
+## Stránky
+{% for cesta in page.stranky %}{% assign p = site.pages | where: "url", cesta | first %}
+- [{{ p.title }}]({{ site.url }}{{ p.url }}): {{ p.description | default: site.description | strip_newlines }}{% endfor %}
+
+## Aktuality
+{% for post in site.posts %}
+- [{{ post.title | strip_newlines }}]({{ site.url }}{{ post.url }}): {{ post.subtitle | default: post.description | default: post.title | strip_newlines }} ({{ post.date | date: "%-d. %-m. %Y" }}){% endfor %}

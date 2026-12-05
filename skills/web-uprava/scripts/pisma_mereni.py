@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
+from playwright.sync_api import Error as PlaywrightError
+
 GENERIC = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
            "ui-sans-serif", "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
            "-apple-system", "blinkmacsystemfont", "inherit", "initial"}
@@ -102,7 +104,13 @@ def rendered_fonts(page, count: int) -> list[list[dict]]:
         for child in children:
             if child["nodeType"] != 3 or not child.get("nodeValue", "").strip():
                 continue
-            for font in cdp.send("CSS.getPlatformFontsForNode", {"nodeId": child["nodeId"]})["fonts"]:
+            try:
+                fonts = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": child["nodeId"]})["fonts"]
+            except PlaywrightError as chyba:
+                if "Could not find node" not in str(chyba):
+                    raise
+                continue    # skript stránky uzel mezitím nahradil (animace), nevykresluje se
+            for font in fonts:
                 seen = result[index].setdefault(font["familyName"], dict(font, glyphCount=0))
                 seen["glyphCount"] += font["glyphCount"]
     cdp.detach()
