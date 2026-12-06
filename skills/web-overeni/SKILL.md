@@ -45,11 +45,14 @@ podle pravidel projektu.
 - Ruční kontroly (klávesnice, 200 %, 320 px, rozestupy textu, čtečka
   obrazovky) proveď, nebo je nahlas jako NOT TESTED. Nikdy je
   neodhaduj.
-- Čtečku obrazovky testuj nástrojem `check:screenreader` (Orca + AT-SPI
-  v izolované relaci, `~/weby/mordecAI`, jeho moduly `scripts/ctecka/`
-  i pro jiný web; `~/weby/knowledge/ctecka-obrazovky-orca.md`). PASS jen
-  s texty, které Orca podle svého ladicího logu vyslovila, ne podle
-  hlasitosti záznamu.
+- Čtečku obrazovky testuj scénářem projektu ve sdíleném nástroji
+  `skills/web-uprava/scripts/spust_ctecku.sh` (skutečná Orca v izolované
+  relaci, postup ve skillu `web-uprava`, oddíl 4, a
+  `~/weby/knowledge/ctecka-obrazovky-orca.md`). Scénář musí projít všechny
+  interaktivní prvky webu: odkazy na obsah, nabídky, dialogy, ohlášení
+  živých oblastí a hlášení formulářů. PASS jen tehdy, když Orca v každém
+  kroku vyslovila celý text, který stránka nabízí; výsledek platí jen pro
+  Orcu v Chromiu.
 
 ## 3. Zpráva
 

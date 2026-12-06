@@ -1,6 +1,6 @@
 ---
 name: web-uprava
-description: "Každá změna webu nebo webového rozhraní: HTML, CSS/SCSS, šablony (Astro, Jekyll, Jinja2 .html.j2), komponenty JSX/TSX/Vue/Svelte, obsah stránek, formuláře, obrázky, fonty, metadata a strukturovaná data. Použij vždy, než takový soubor upravíš, i u drobné opravy vzhledu nebo textu. Vybere, které závazné standardy (přístupnost WCAG 2.2 AA, SEO, výkon, CSP, GDPR a české právo) se na změnu vztahují, a přiměřené ověření."
+description: "Každá změna webu nebo webového rozhraní: HTML, CSS/SCSS, šablony (Astro, Jekyll, Jinja2 .html.j2), komponenty JSX/TSX/Vue/Svelte, obsah stránek, formuláře, obrázky, fonty, metadata a strukturovaná data. Použij vždy, než takový soubor upravíš, i u drobné opravy vzhledu nebo textu. Vybere, které závazné standardy (přístupnost WCAG 2.2 AA, SEO, výkon, CSP, GDPR a české právo) se na změnu vztahují, a přiměřené ověření, včetně testu se skutečnou čtečkou obrazovky (Orca, `spust_ctecku.sh`, `check:ctecka`)."
 metadata:
   guard:
     paths:
@@ -68,6 +68,17 @@ metadata:
           - "**/scripts/postbuild.*"
         commands: ['kontrola_llms\.py']
         message: "spusť kontrolu llms.txt, llms-full.txt a robots.txt nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_llms.py)"
+      - paths:
+          - {glob: "**/*.html", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.html.j2", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.astro", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.jsx", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.tsx", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.vue", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - {glob: "**/*.svelte", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
+          - "**/ctecka.json"
+        commands: ['kontrola_ctecky\.py', 'spust_ctecku\.sh', 'check:ctecka']
+        message: "spusť test se čtečkou obrazovky (skill web-uprava, oddíl 4: spust_ctecku.sh se scénářem projektu, npm run check:ctecka)"
 ---
 
 # Úprava webu nebo webového rozhraní
@@ -144,6 +155,39 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
   (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu
   smazat; vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
+
+**Čtečka obrazovky** (pravidla v `pristupnost.md`): po změně čehokoli,
+co čtečka ohlašuje (přístupná jména, `aria-*`, dialogy, nabídky, živé
+oblasti, hlášení formulářů, pořadí fokusu) spusť test se skutečnou
+čtečkou GNOME Orca nad sestaveným webem:
+
+```bash
+bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
+```
+
+- Běží v izolované relaci (vlastní D-Bus, AT-SPI a headless gnome-shell),
+  řeč jde do tichého sinku. Orcu, kterou uživatel používá, neovlivní.
+- Scénář je JSON projektu (vzor `e2e/ctecka.json` v kovarstvikucera):
+  `jazyk`, `okno` a stránky (`adresa`, volitelně `cekej` a `odpovedi`:
+  podstrčené odpovědi API, aby průchod formulářem nic neodeslal) s kroky.
+  Akce kroku: `klavesa`, `fokus` (selektor), `klik` (selektor) nebo
+  `psat` (text do pole s fokusem). Co má Orca říct, se bere ze stránky;
+  `ocekavej` je položka nebo seznam: `"fokus"` (výchozí) je přístupné
+  jméno prvku s fokusem podle prohlížeče, `"<selektor>"` text hlášení,
+  chyby pole nebo živé oblasti, `"nic"` jen přechod bez kontroly.
+  `"viditelny": "<selektor>"` navíc viditelný text, který musí být ve
+  jméně (např. titulek dialogu); `"cekej": "<selektor>"` u kroku počká,
+  až se prvek zobrazí (potvrzení po odpovědi API).
+- Krok projde jen tehdy, když Orca **v tomto kroku** vyslovila celý
+  očekávaný text celými slovy, a viditelný text ovládacího prvku je
+  v jeho přístupném jméně (SC 2.5.3). Text řečený jinde krok nesplní.
+- Kroky musí být deterministické: akce, jejíž výsledek závisí na čase
+  (animace, hra v reálném čase), do scénáře nepatří.
+- Nový interaktivní prvek nebo hlášení přidej do scénáře v téže změně.
+  Krok, který selže, oprav ve webu, ne ve scénáři. Diagnostika:
+  `--log <soubor>` uloží ladicí log Orcy.
+- **V testech projektu** jako `npm run check:ctecka` ve `verify`. Chybí-li
+  v projektu, nahlas to a doplň ho.
 
 **`llms.txt` a `llms-full.txt`** (pravidla v `ai-citelnost.md`): `llms.txt`
 generuje projekt ze SSOT, `llms-full.txt` vzniká po buildu a před

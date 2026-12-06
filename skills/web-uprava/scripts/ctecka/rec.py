@@ -1,0 +1,63 @@
+"""Co Orca skutečně vyslovila: řádky `SPEECH OUTPUT` z jejího ladicího logu.
+
+Log se čte po krocích průchodu: krok si zapamatuje délku logu, provede akci
+a počká, až Orca domluví. Řeč kroku je jen to, co přibylo, takže text
+vyslovený u jiného prvku krok nesplní.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import re
+import time
+import unicodedata
+
+_RADEK = re.compile(r"SPEECH OUTPUT: '(.*)'(?: \{.*\})?$")
+
+
+def norm(text: str) -> str:
+    """Text k porovnání: bez diakritických variant, velikosti písmen a interpunkce."""
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return " ".join(re.sub(r"[^\w]+", " ", text).split())
+
+
+class LogOrcy:
+    """Ladicí log Orcy (`orca --debug-file`)."""
+
+    def __init__(self, cesta: pathlib.Path) -> None:
+        self.cesta = cesta
+
+    def delka(self) -> int:
+        return self.cesta.stat().st_size if self.cesta.exists() else 0
+
+    def vyslovene(self, od: int = 0) -> list[str]:
+        """Texty, které Orca poslala do řeči od bajtu `od`, bez opakování za sebou."""
+        if not self.cesta.exists():
+            return []
+        with self.cesta.open("rb") as soubor:
+            soubor.seek(od)
+            data = soubor.read().decode("utf-8", errors="replace")
+        texty: list[str] = []
+        for radek in data.splitlines():
+            shoda = _RADEK.search(radek)
+            if shoda and shoda.group(1).strip() and (not texty or texty[-1] != shoda.group(1)):
+                texty.append(shoda.group(1))
+        return texty
+
+    def pockej_na_ticho(self, od: int, ticho_s: float = 1.2, nejdele_s: float = 8.0) -> list[str]:
+        """Počká, až Orca po akci domluví (log se `ticho_s` nemění); vrací řeč kroku."""
+        konec = time.monotonic() + nejdele_s
+        posledni, zmena = self.delka(), time.monotonic()
+        while time.monotonic() < konec:
+            time.sleep(0.1)
+            ted = self.delka()
+            if ted != posledni:
+                posledni, zmena = ted, time.monotonic()
+            elif time.monotonic() - zmena >= ticho_s and self.vyslovene(od):
+                break
+        return self.vyslovene(od)
+
+
+def obsahuje(ocekavane: str, rec: list[str]) -> bool:
+    """Vyslovila Orca v kroku celý očekávaný text celými slovy (i v navazujících promluvách)?"""
+    return bool(norm(ocekavane)) and f" {norm(ocekavane)} " in f" {norm(' '.join(rec))} "
