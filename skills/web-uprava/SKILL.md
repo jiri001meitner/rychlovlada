@@ -61,6 +61,25 @@ metadata:
         commands: ['kontrola_puvodu\.py', '\bpuvod\.py\b']
         message: "spusť kontrolu původu zdrojů (skill web-uprava, oddíl 4: kontrola_puvodu.py, u vpn-manageru puvod.py)"
       - paths:
+          - "**/*.css"
+          - "**/*.scss"
+          - {glob: "**/*.astro", contains: "<style|style="}
+          - {glob: "**/*.html", contains: "<style|style="}
+          - {glob: "**/*.vue", contains: "<style|style="}
+          - {glob: "**/*.svelte", contains: "<style|style="}
+        commands: ['spust_stylelint\.sh', 'check:css']
+        message: "spusť kontrolu jednotek a zápisu CSS (skill web-uprava, oddíl 4: stylelint/spust_stylelint.sh, npm run check:css)"
+      - paths:
+          - "**/*.css"
+          - "**/*.scss"
+          - {glob: "**/*.astro", contains: "<style|<script|import .*\\.(css|ts|js)"}
+          - {glob: "**/*.vue", contains: "<style|<script"}
+          - {glob: "**/*.svelte", contains: "<style|<script"}
+          - "**/src/**/*.ts"
+          - "**/src/**/*.js"
+        commands: ['spust_rozdeleni\.sh', 'kontrola_rozdeleni\.py', '\brozdeleni\.py\b', 'check:rozdeleni']
+        message: "spusť kontrolu, že stránka načítá jen své CSS a JS (skill web-uprava, oddíl 4: spust_rozdeleni.sh nad sestaveným webem, npm run check:rozdeleni, u vpn-manageru rozdeleni.py)"
+      - paths:
           - "**/llms.txt.ts"
           - "**/llms.txt"
           - "**/robots.txt.ts"
@@ -77,8 +96,8 @@ metadata:
           - {glob: "**/*.vue", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.svelte", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - "**/ctecka.json"
-        commands: ['kontrola_ctecky\.py', 'spust_ctecku\.sh', 'check:ctecka']
-        message: "spusť test se čtečkou obrazovky (skill web-uprava, oddíl 4: spust_ctecku.sh se scénářem projektu, npm run check:ctecka)"
+        commands: ['kontrola_ctecky\.py', 'spust_ctecku\.sh', 'check:ctecka', '\bctecka\.py\b']
+        message: "spusť test se čtečkou obrazovky (skill web-uprava, oddíl 4: spust_ctecku.sh se scénářem projektu, npm run check:ctecka, u vpn-manageru ctecka.py)"
 ---
 
 # Úprava webu nebo webového rozhraní
@@ -139,6 +158,21 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
 - Web s přihlášením volá `run()` z vlastního obalu (vzor
   `skills/test-ui-vpn-manager/scripts/pisma.py`).
 - Snímky obou variant (`*_pisma.png`, `*_nahradni.png`) si prohlédni.
+- **Přetékání do strany** (`pristupnost.md`, přeformátování): stránka ani
+  její část (tabulka, karta) se na žádné šířce 320–3840 px nesmí posouvat
+  do strany. Po změně rozvržení, tabulky nebo šablony spusť
+  `kontrola_preteceni.py URL … [--storage-state <soubor>]` (v
+  `spust_kontroly.sh` běží sama). Měření, které se jen vypíše, není test:
+  každá kontrola, kterou píšeš, musí nález hlásit jako chybu. Aplikace
+  s daty z API volá `nalezy(page)` z vlastního testu s nejhoršími daty
+  (vzor `skills/test-ui-vpn-manager/scripts/resp.py`, `resp_stress.py`).
+- **Pole s heslem** (`html-semantika.md`, Formuláře): `type="password"` jen
+  pro heslo účtu; klíče, tokeny a PSK jsou textové pole maskované přes CSS
+  s okem. Po změně formuláře nebo pole s tajemstvím spusť
+  `python3 -I skills/web-uprava/scripts/kontrola_hesel.py <dist|šablony>`
+  (v `spust_kontroly.sh` běží nad sestaveným webem sama). Aplikace
+  s přihlášením ji volá nad DOM z vlastního testu (vzor
+  `skills/test-ui-vpn-manager/scripts/reveal.py`, hlídá i změnu typu za běhu).
 - **Původ zdrojů** (`bezpecnost.md`): po přidání externího odkazu
   (`src`/`href` na `https://…`, `@import`) a před vydáním spusť
   `kontrola_puvodu.py URL … [--allow-origin <vlastní CDN>] [--allow-service
@@ -155,6 +189,53 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
   (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu
   smazat; vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
+
+**Jednotky a zápis CSS** (pravidla v `architektura-a-vykon.md`, oddíl
+Jednotky a typografie): po změně CSS nebo stylů v šablonách spusť
+
+```bash
+bash skills/web-uprava/scripts/stylelint/spust_stylelint.sh 'src/**/*.{css,astro}'
+```
+
+- Hlídá `px` mimo čáry, stíny, rozmazání a minimální velikost cílů, `vh`,
+  jednotky `font-size`, `line-height`, `letter-spacing`, breakpointy
+  v `em` se zápisem rozsahu (`@media (width <= 40em)`), i ve `style="…"`.
+- Výjimka jen komentářem s důvodem podle standardu
+  (`/* stylelint-disable-next-line unit-disallowed-list -- tloušťka čáry */`);
+  komentář bez důvodu nebo zbytečný je chyba. Kontrolu neoslabuj
+  v projektu, chybné pravidlo oprav v `stylelint/standardy.mjs` v linuxadm.
+- Styly skládané ve skriptu (`style={`…`}`, `element.style`) kontrola
+  nevidí; hodnoty tam patří do custom properties v CSS.
+- **V testech projektu** jako `npm run check:css` ve `verify`.
+- **Porovnání vzhledu** před a po změně (převod jednotek, refaktoring
+  CSS): jedna stránka za každou šablonu ve třech šířkách stačí, snímky
+  souběžně. Zjištěná změna není automaticky chyba: vyhodnoť, jestli se
+  vzhled v některém ohledu zhoršil (u změny rozvržení nezávislým UX
+  recenzentem). Moderní zápis podle standardu (jednotky, rozsahy, tokeny)
+  je povinný vždy: zhoršení se řeší přepracováním kódu tak, aby výsledek
+  byl lepší a zároveň správně zapsaný, nikdy návratem ke starému zápisu
+  (`px`). Rozdíl jen v líně načtených obrázcích nebo animaci není změna.
+
+**CSS a JS jen tam, kde jsou potřeba** (pravidlo v
+`architektura-a-vykon.md`, Vykreslování a JavaScript): po změně stylů,
+skriptů nebo jejich importů spusť nad sestaveným webem
+
+```bash
+bash skills/web-uprava/scripts/spust_rozdeleni.sh dist
+```
+
+- Hlásí pravidlo CSS, které na stránce nemůže nic vybrat (třída, id ani
+  atribut není v HTML ani ve skriptech stránky), a skript, který na
+  stránce nenajde žádný ze svých prvků. Stránky se stejným nálezem
+  vypíše jednou, takže je vidět šablona.
+- Náprava je přesun stylu nebo skriptu ke komponentě, ne výjimka.
+  `--ignore 'REGEX'` jen pro stav, který statická analýza nevidí
+  (třída z odpovědi API), s důvodem v `package.json` projektu.
+- **V testech projektu** jako `npm run check:rozdeleni` ve `verify` po buildu.
+- **Aplikace bez sestaveného webu** (vykresluje server, s přihlášením):
+  stáhni vykreslené stránky do adresáře a statické soubory k nim zkopíruj
+  z repozitáře (vzor `skills/test-ui-vpn-manager/scripts/rozdeleni.py`).
+  Sleduje se i dynamický `import('…')` s doslovnou cestou.
 
 **Čtečka obrazovky** (pravidla v `pristupnost.md`): po změně čehokoli,
 co čtečka ohlašuje (přístupná jména, `aria-*`, dialogy, nabídky, živé
@@ -233,6 +314,23 @@ druhého. Dostanou cestu k výstupu, seznam bodů 1–5 a pokyn hlásit
 nálezy s citací a návrhem opravy, nic neupravovat. Nálezy porovnej:
 shodné oprav, sporné posuď proti pravidlům a nejisté předlož uživateli.
 Ve zprávě uveď, kdo kontroloval a co našel.
+
+**Šetrně s kontextem** (náklady rostou s velikostí kontextu krát počet
+dotazů):
+
+- Snímky obrazovky prohlížej jako náhledy:
+  `python3 skills/web-uprava/scripts/nahledy.py <adresář se snímky>`
+  (šířka 800 px, zhruba třetina tokenů celostránkového snímku). Plný
+  snímek otevři jen při podezření, a to ve výřezu. Prohlížej jen snímky
+  z rozměrů a režimů, kterých se změna týká.
+- Recenzenty (subagenty) spouštěj jen u větších změn (nové rozhraní,
+  nová funkce, změna rozvržení), ne u drobných oprav, a levnějším
+  modelem, než je ten hlavní, pokud ho tvůj nástroj nabízí (v Claude
+  Code parametr `model: sonnet` nástroje Agent; jiný nástroj podle své
+  dokumentace, bez něj výchozí model).
+- Testy do 10 minut pouštěj jedním příkazem v popředí a čti z výstupu
+  jen souhrn (`tail`, `grep`); běh na pozadí s opakovaným čekáním stojí
+  tah za tahem s celým kontextem.
 
 ## 5. Nahlas výsledek
 

@@ -136,6 +136,8 @@ def projit(
             chyby_cekani = _pockej(page, krok)
             rec = log.pockej_na_ticho(od)
             texty, chyby = _ocekavane(page, cdp, krok)
+            if any(not obsahuje(t, rec) for t in texty):
+                rec = log.pockej_na_texty(od, texty)
             chyby = chyby_cekani + chyby
             chyby += [f"Orca nevyslovila {t!r}" for t in texty if not obsahuje(t, rec)]
             vysledky.append(

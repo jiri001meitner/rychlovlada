@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kontrola písem a původu zdrojů nad sestaveným webem (skill web-uprava, oddíl 4).
+# Kontrola písem, původu zdrojů, přetékání do strany a polí s heslem nad sestaveným webem (skill web-uprava, oddíl 4).
 # Pro testy projektu (npm run verify, scripts/check.sh):
 #
 #   bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "Archivo,Martian Mono" \
@@ -76,6 +76,9 @@ main() {
     --allow-service "$allow_service" "${extra[@]}" || status=1
   "$python" "$here/kontrola_pisem.py" "${urls[@]}" --expect "$expect" --allow "$allow" --allow-origin "$allow_origin" \
     --out "$out" "${extra[@]}" || status=1
+  "$python" "$here/kontrola_preteceni.py" "${urls[@]}" "${extra[@]}" || status=1
+  # type="password" jen pro heslo účtu (html-semantika.md); u sestaveného webu nad jeho HTML
+  [[ -z "${dist:-}" ]] || "$python" "$here/kontrola_hesel.py" "$dist" || status=1
   return "$status"
 }
 

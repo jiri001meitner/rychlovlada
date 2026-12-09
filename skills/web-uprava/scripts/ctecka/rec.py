@@ -57,6 +57,14 @@ class LogOrcy:
                 break
         return self.vyslovene(od)
 
+    def pockej_na_texty(self, od: int, texty: list[str], nejdele_s: float = 6.0) -> list[str]:
+        """Počká, až Orca vysloví i zbylé očekávané texty (zdvořilou živou oblast ohlásí
+        až po pauze za předchozí řečí, delší než `ticho_s`); vrací řeč kroku."""
+        konec = time.monotonic() + nejdele_s
+        while time.monotonic() < konec and not all(obsahuje(t, self.vyslovene(od)) for t in texty):
+            time.sleep(0.1)
+        return self.vyslovene(od)
+
 
 def obsahuje(ocekavane: str, rec: list[str]) -> bool:
     """Vyslovila Orca v kroku celý očekávaný text celými slovy (i v navazujících promluvách)?"""

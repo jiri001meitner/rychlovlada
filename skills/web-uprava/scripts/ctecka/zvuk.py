@@ -42,7 +42,19 @@ def nacist_tichy_sink() -> str:
     ).strip()
 
 
+def _proudy_v_sinku() -> list[str]:
+    """Přehrávané proudy (sink-input) v tichém sinku tohoto běhu."""
+    sinky = subprocess.check_output(["pactl", "list", "short", "sinks"], text=True)
+    cislo = next((r.split()[0] for r in sinky.splitlines() if r.split()[1:2] == [SINK]), None)
+    proudy = subprocess.check_output(["pactl", "list", "short", "sink-inputs"], text=True)
+    return [r.split()[0] for r in proudy.splitlines() if cislo and r.split()[1:2] == [cislo]]
+
+
 def odebrat_sink(modul: str) -> None:
+    """Odebere tichý sink až bez proudů: zvukový server by proud z odebraného
+    sinku přesunul na výchozí výstup a zbytek promluvy by zazněl z reproduktorů."""
+    for proud in _proudy_v_sinku():
+        subprocess.run(["pactl", "kill-sink-input", proud], check=False)
     subprocess.run(["pactl", "unload-module", modul], check=False)
 
 
@@ -86,5 +98,12 @@ class RecovyServer:
         time.sleep(0.5)
 
     def zastavit(self) -> None:
-        if self.pid.exists():
-            subprocess.run(["kill", self.pid.read_text().strip()], check=False)
+        """Ukončí server i jeho moduly řeči a počká na ně (nejvýš 5 s)."""
+        if not self.pid.exists():
+            return
+        pid = self.pid.read_text().strip()
+        subprocess.run(["pkill", "-TERM", "-P", pid], check=False)
+        subprocess.run(["kill", pid], check=False)
+        konec = time.monotonic() + 5.0
+        while _bezi(pid) and time.monotonic() < konec:
+            time.sleep(0.1)

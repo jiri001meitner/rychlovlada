@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 import tempfile
+import threading
+import time
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from ctecka.rec import LogOrcy, norm, obsahuje
+from kontrola_ctecky import _kontext_volby
 
 RADKY = [
     "00:20:14.792738 - SPEECH OUTPUT: 'Další' {'established': False}",
@@ -81,9 +85,40 @@ class Log(unittest.TestCase):
             self.log.pockej_na_ticho(od, ticho_s=0.2, nejdele_s=2), ["Schody S030, 3 z 111"]
         )
 
+    def test_hlaseni_po_pauze_se_pocka(self) -> None:
+        """Živá oblast promluví až po pauze za ohlášením tlačítka (tichu kroku)."""
+        self.cesta.write_text(RADKY[0] + "\n", encoding="utf-8")
+        od = self.log.delka()
+
+        def pozde() -> None:
+            time.sleep(0.5)
+            with self.cesta.open("a", encoding="utf-8") as soubor:
+                soubor.write("00:20:21.0 - SPEECH OUTPUT: 'Copied 55001'\n")
+
+        vlakno = threading.Thread(target=pozde)
+        vlakno.start()
+        rec = self.log.pockej_na_texty(od, ["Copied 55001"], nejdele_s=3)
+        vlakno.join()
+        self.assertEqual(rec, ["Copied 55001"])
+        self.assertEqual(self.log.pockej_na_texty(od, ["Nikdy"], nejdele_s=0.3), ["Copied 55001"])
+
     def test_ticho_vrati_prazdnou_rec(self) -> None:
         self.cesta.write_text(RADKY[0] + "\n", encoding="utf-8")
         self.assertEqual(self.log.pockej_na_ticho(self.log.delka(), ticho_s=0.1, nejdele_s=0.5), [])
+
+
+class KontextVolby(unittest.TestCase):
+    def test_vychozi_bez_prihlaseni(self) -> None:
+        self.assertEqual(_kontext_volby(1280, 800), {"viewport": {"width": 1280, "height": 800}})
+
+    def test_storage_state_a_hlavicky(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            hdr = pathlib.Path(tmp) / "headers.json"
+            hdr.write_text(json.dumps({"Authorization": "Basic dGVzdA=="}), encoding="utf-8")
+            volby = _kontext_volby(1440, 900, storage_state="/tmp/state.json", headers_file=str(hdr))
+        self.assertEqual(volby["viewport"], {"width": 1440, "height": 900})
+        self.assertEqual(volby["storage_state"], "/tmp/state.json")
+        self.assertEqual(volby["extra_http_headers"], {"Authorization": "Basic dGVzdA=="})
 
 
 if __name__ == "__main__":

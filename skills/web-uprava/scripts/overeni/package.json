@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Sdílené nástroje pro web-overeni (Lighthouse, html-validate, axe-core); verze ověřuj skillem aktualni-verze",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "html-validate": "11.26.0",
+    "lighthouse": "13.7.0",
+    "playwright": "1.65.2"
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: web-overeni
-description: "Úplné akceptační ověření webu nebo webového rozhraní před prvním vydáním, po velké architektonické změně a u změn formulářů, objednávek, plateb nebo přihlášení: build, validita HTML, axe (WCAG 2.2 AA), tři prohlížečová jádra, CSP a chyby konzole, Lighthouse, rozpočty, JSON-LD, odkazy, tajemství, požadavky na třetí strany a ruční přístupnost. Použij i před tvrzením, že je web připravený k vydání, a když spouštíš lighthouse nebo axe."
+description: "Úplné akceptační ověření webu nebo webového rozhraní před prvním vydáním, po velké architektonické změně a u změn formulářů, objednávek, plateb nebo přihlášení: build, validita HTML, axe (WCAG 2.2 AA), tři prohlížečová jádra, CSP a chyby konzole, Lighthouse, rozpočty, JSON-LD, odkazy, tajemství, požadavky na třetí strany a ruční přístupnost. Použij i před tvrzením, že je web připravený k vydání, když se uživatel ptá, zda web splňuje pravidla, standardy nebo podmínky („splňujeme vše?“; odpověď „nevím“ není přípustná, soulad se zjistí), a když spouštíš lighthouse nebo axe."
 metadata:
   guard:
     commands:
@@ -35,6 +35,29 @@ Pravidla, tabulka kontrol a význam výsledků jsou v
 
 Projdi všechny řádky tabulky „Úplný protokol“ v `overovani.md`. Použij
 existující nástroje projektu; ekvivalentní nástroj zapiš do zprávy.
+
+**Otázka „splňujeme pravidla?“ se zodpoví zjištěním, ne odhadem ani
+„nevím“.** Kromě tabulky projdi každý požadavek MUSÍ / NESMÍ / MĚL BY
+z načtených modulů, který žádný nástroj nehlídá (např. jednotky `px`
+proti `rem`, breakpointy v `em`, design tokeny, `scroll-behavior`), a ověř
+ho ve zdrojích a v sestaveném výstupu (`rg`, vypočtené styly
+v prohlížeči). **„Chybí binárka v `$PATH`“ ani chybějící závislost
+v `package.json` NENÍ přípustný důvod k `NOT TESTED`:** použij sdílené
+spouštěče v `skills/web-uprava/scripts/`, které si nástroje samy připraví
+do `~/.cache/web-kontroly/` nebo spustí přes Docker:
+
+- HTML validace: `bash skills/web-uprava/scripts/spust_html.sh <dist|URL> [--pages "…"] [--headers-file <0600.json>]`
+- Přístupnost (axe WCAG 2.2 AA): `bash skills/web-uprava/scripts/spust_axe.sh <dist|URL> [--pages "…"] [--headers-file <0600.json> | --storage-state <0600.json>]`
+- Výkon (Lighthouse, mobilní profil, medián 3 běhů): `bash skills/web-uprava/scripts/spust_lighthouse.sh <dist|URL> [--pages "…"] [--headers-file <0600.json>]`
+- Tajemství (Gitleaks v Dockeru): `bash skills/web-uprava/scripts/spust_gitleaks.sh [--dir|--git] <adresář>`
+- Čtečka obrazovky (Orca): `bash skills/web-uprava/scripts/spust_ctecku.sh <dist|URL> --scenar <ctecka.json> [--headers-file <0600.json> | --storage-state <0600.json>]`
+
+Pro aplikace s přihlášením (`vpn-manager`, `vouchers`) zapisuj hlavičky
+(`Authorization`) nebo `storageState` jen do dočasného souboru s právy
+`0600` a po běhu ho smaž (v `vpn-manageru` to dělá `ctecka.py`).
+`NOT TESTED` zůstává jen to, co na tomto stroji ověřit nejde (skutečné
+Safari, VoiceOver, NVDA, JAWS, TalkBack, terénní data), a ve zprávě
+u něj stojí proč.
 Výstupy logů a nástrojů, které mohou obsahovat tajemství, čti filtrované
 podle pravidel projektu.
 
