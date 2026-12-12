@@ -9,6 +9,9 @@ položka nebo seznam:
   ve jméně (SC 2.5.3) a Orca musí jméno vyslovit celé.
 - `"<selektor>"`: text prvku (živá oblast, hlášení, chyba pole); Orca ho
   musí vyslovit celý (SC 4.1.3).
+- `{"rec": "<text>"}`: doslovná řeč Orcy v jazyce scénáře, typicky změna
+  stavu po aktivaci prvku s fokusem (`"rozbaleno"`, SC 4.1.2); Orca po ní
+  jméno znovu neříká.
 - `"nic"`: jen přechod (Tab na další prvek), nic se nekontroluje.
 
 `"viditelny": "<selektor>"` navíc: viditelný text toho prvku (titulek
@@ -78,6 +81,9 @@ def _ocekavane(page: Any, cdp: Any, krok: dict[str, Any]) -> tuple[list[str], li
     cile = krok.get("ocekavej", "fokus")
     for cil in cile if isinstance(cile, list) else [cile]:
         if cil == "nic":
+            continue
+        if isinstance(cil, dict):
+            texty.append(str(cil["rec"]))
             continue
         if cil == "fokus":
             _fokus(page, cdp, krok, texty, chyby)

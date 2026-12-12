@@ -1,6 +1,6 @@
 ---
 name: web-overeni
-description: "Úplné akceptační ověření webu nebo webového rozhraní před prvním vydáním, po velké architektonické změně a u změn formulářů, objednávek, plateb nebo přihlášení: build, validita HTML, axe (WCAG 2.2 AA), tři prohlížečová jádra, CSP a chyby konzole, Lighthouse, rozpočty, JSON-LD, odkazy, tajemství, požadavky na třetí strany a ruční přístupnost. Použij i před tvrzením, že je web připravený k vydání, když se uživatel ptá, zda web splňuje pravidla, standardy nebo podmínky („splňujeme vše?“; odpověď „nevím“ není přípustná, soulad se zjistí), a když spouštíš lighthouse nebo axe."
+description: "Úplné akceptační ověření webu nebo webového rozhraní, spouští se jen na výslovný pokyn uživatele (před prvním vydáním, po velké architektonické změně a u změn formulářů, objednávek, plateb nebo přihlášení ho navrhni): build, validita HTML, axe (WCAG 2.2 AA), tři prohlížečová jádra, CSP a chyby konzole, Lighthouse, rozpočty, JSON-LD, odkazy, tajemství, požadavky na třetí strany a ruční přístupnost. Použij i před tvrzením, že je web připravený k vydání, když se uživatel ptá, zda web splňuje pravidla, standardy nebo podmínky („splňujeme vše?“; odpověď „nevím“ není přípustná, soulad se zjistí), a když spouštíš lighthouse nebo axe."
 metadata:
   guard:
     commands:

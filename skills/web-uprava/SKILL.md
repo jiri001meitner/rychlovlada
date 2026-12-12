@@ -134,11 +134,13 @@ infrastruktury, umístění SSOT, CSP, jazyk a příkazy.
 
 ## 4. Ověř přiměřeně
 
-Spusť kontroly, které se týkají změny (oddíl „Přiměřenost“ v
-`overovani.md`), existujícími nástroji projektu. Má-li projekt vlastní
-ověřovací skill (např. `test-ui-vpn-manager`, `verify-admin-ui`), postupuj
-podle něj. Úplný protokol (skill `web-overeni`) je povinný před prvním
-vydáním, po velké architektonické změně a u kritických procesů.
+Testuje se jen to, co se změnilo: spusť kontroly, které se týkají změny
+(oddíl „Přiměřenost“ v `overovani.md`), existujícími nástroji projektu.
+Má-li projekt vlastní ověřovací skill (např. `test-ui-vpn-manager`,
+`verify-admin-ui`), postupuj podle něj. Úplný protokol (skill
+`web-overeni`) ani úplnou sadu testů projektu (`npm run verify`)
+nespouštěj bez výslovného pokynu uživatele; před prvním vydáním, po velké
+architektonické změně a u kritických procesů je jen navrhni.
 
 **Písma** (pravidla v `architektura-a-vykon.md`, oddíl Fonty): po změně
 CSS, souborů písem nebo `font-family` spusť kontrolu obou variant, určená
@@ -255,7 +257,10 @@ bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
   `psat` (text do pole s fokusem). Co má Orca říct, se bere ze stránky;
   `ocekavej` je položka nebo seznam: `"fokus"` (výchozí) je přístupné
   jméno prvku s fokusem podle prohlížeče, `"<selektor>"` text hlášení,
-  chyby pole nebo živé oblasti, `"nic"` jen přechod bez kontroly.
+  chyby pole nebo živé oblasti, `{"rec": "<text>"}` doslovná řeč Orcy
+  v jazyce scénáře (změna stavu prvku, který fokus drží, např.
+  `"rozbaleno"` po otevření nabídky: Orca jméno znovu neříká),
+  `"nic"` jen přechod bez kontroly.
   `"viditelny": "<selektor>"` navíc viditelný text, který musí být ve
   jméně (např. titulek dialogu); `"cekej": "<selektor>"` u kroku počká,
   až se prvek zobrazí (potvrzení po odpovědi API).

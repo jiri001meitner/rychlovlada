@@ -84,6 +84,10 @@ class Ocekavane(unittest.TestCase):
     def test_nic_nic_nekontroluje(self) -> None:
         self.assertEqual(_ocekavane(_Stranka(), _Cdp("", ""), {"ocekavej": "nic"}), ([], []))
 
+    def test_rec_je_doslovny_text(self) -> None:
+        texty, chyby = _ocekavane(_Stranka(), _Cdp("", ""), {"ocekavej": {"rec": "rozbaleno"}})
+        self.assertEqual((texty, chyby), (["rozbaleno"], []))
+
     def test_seznam_fokus_a_hlaseni(self) -> None:
         s = _Stranka({"#err": "Vyplňte zprávu."}, aktivni="")
         texty, chyby = _ocekavane(s, _Cdp("textbox", "Zpráva"), {"ocekavej": ["fokus", "#err"]})
