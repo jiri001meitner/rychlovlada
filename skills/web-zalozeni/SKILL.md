@@ -38,10 +38,10 @@ v `soukromi-a-pravo-cz.md`.
 1. Do `AGENTS.md` (u rozhraní role v linuxadm do README role a odkaz do
    `AGENTS.md`) vlož sekci „Fakta projektu“ podle
    `fakta-projektu-sablona.md`.
-2. Vyplň, co víš jistě. Ostatní označ `UNKNOWN` a seznam předlož
+1. Vyplň, co víš jistě. Ostatní označ `UNKNOWN` a seznam předlož
    uživateli. Kanonický origin, jazyk, správu infrastruktury a SSOT
    potřebuješ před první stránkou; CSP před prvním skriptem nebo stylem.
-3. Do `AGENTS.md` přidej i odkaz na standardy:
+1. Do `AGENTS.md` přidej i odkaz na standardy:
    „Pro web platí závazné standardy `~/weby/knowledge/standardy/`; změny
    webu se dělají podle skillu `web-uprava`.“
 

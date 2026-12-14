@@ -27,9 +27,9 @@ Pravidla, tabulka kontrol a význam výsledků jsou v
 
 1. Načti `zakladni-pravidla.md`, `INDEX.md`, `overovani.md` a moduly, které
    odpovídají obsahu webu (tabulka v `INDEX.md`, řádek „Produkční vydání“).
-2. Z faktů projektu vezmi příkazy, kanonický origin a CSP. Chybějící fakt
+1. Z faktů projektu vezmi příkazy, kanonický origin a CSP. Chybějící fakt
    nahlas; dotčená kontrola bude NOT TESTED.
-3. Sestav **produkční** výstup. Testuje se sestavený výstup, ne zdroje.
+1. Sestav **produkční** výstup. Testuje se sestavený výstup, ne zdroje.
 
 ## 2. Kontroly
 
@@ -46,11 +46,22 @@ v `package.json` NENÍ přípustný důvod k `NOT TESTED`:** použij sdílené
 spouštěče v `skills/web-uprava/scripts/`, které si nástroje samy připraví
 do `~/.cache/web-kontroly/` nebo spustí přes Docker:
 
-- HTML validace: `bash skills/web-uprava/scripts/spust_html.sh <dist|URL> [--pages "…"] [--headers-file <0600.json>]`
-- Přístupnost (axe WCAG 2.2 AA): `bash skills/web-uprava/scripts/spust_axe.sh <dist|URL> [--pages "…"] [--headers-file <0600.json> | --storage-state <0600.json>]`
-- Výkon (Lighthouse, mobilní profil, medián 3 běhů): `bash skills/web-uprava/scripts/spust_lighthouse.sh <dist|URL> [--pages "…"] [--headers-file <0600.json>]`
-- Tajemství (Gitleaks v Dockeru): `bash skills/web-uprava/scripts/spust_gitleaks.sh [--dir|--git] <adresář>`
-- Čtečka obrazovky (Orca): `bash skills/web-uprava/scripts/spust_ctecku.sh <dist|URL> --scenar <ctecka.json> [--headers-file <0600.json> | --storage-state <0600.json>]`
+```bash
+S=skills/web-uprava/scripts
+# HTML validace
+bash $S/spust_html.sh <dist|URL> [--pages "…"] [--headers-file <0600.json>]
+# Přístupnost (axe WCAG 2.2 AA)
+bash $S/spust_axe.sh <dist|URL> [--pages "…"] \
+  [--headers-file <0600.json> | --storage-state <0600.json>]
+# Výkon (Lighthouse, mobilní profil, medián 3 běhů)
+bash $S/spust_lighthouse.sh <dist|URL> [--pages "…"] \
+  [--headers-file <0600.json>]
+# Tajemství (Gitleaks v Dockeru)
+bash $S/spust_gitleaks.sh [--dir|--git] <adresář>
+# Čtečka obrazovky (Orca)
+bash $S/spust_ctecku.sh <dist|URL> --scenar <ctecka.json> \
+  [--headers-file <0600.json> | --storage-state <0600.json>]
+```
 
 Pro aplikace s přihlášením (`vpn-manager`, `vouchers`) zapisuj hlavičky
 (`Authorization`) nebo `storageState` jen do dočasného souboru s právy

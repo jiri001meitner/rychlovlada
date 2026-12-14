@@ -110,7 +110,7 @@ v `AGENTS.md` přísnější požadavek, platí ten.
 ## 1. Načti pravidla
 
 1. `zakladni-pravidla.md` a `INDEX.md` (strážce bez nich změnu nepustí).
-2. Podle tabulky „Co načíst podle úlohy“ v `INDEX.md` načti moduly, kterých
+1. Podle tabulky „Co načíst podle úlohy“ v `INDEX.md` načti moduly, kterých
    se změna týká. Spadá-li do více řádků, načti moduly ze všech.
 
 ## 2. Zjisti fakta projektu
@@ -177,9 +177,10 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   `skills/test-ui-vpn-manager/scripts/reveal.py`, hlídá i změnu typu za běhu).
 - **Původ zdrojů** (`bezpecnost.md`): po přidání externího odkazu
   (`src`/`href` na `https://…`, `@import`) a před vydáním spusť
-  `kontrola_puvodu.py URL … [--allow-origin <vlastní CDN>] [--allow-service
-  <schválená služba>]`. Obě volby ber jen z faktů projektu; službu, která
-  tam není (např. reCAPTCHA), nepřidávej do příkazu, ale nahlas uživateli.
+  `kontrola_puvodu.py URL …`, případně s volbami
+  `--allow-origin <vlastní CDN>` a `--allow-service <schválená služba>`.
+  Obě volby ber jen z faktů projektu; službu, která tam není (např.
+  reCAPTCHA), nepřidávej do příkazu, ale nahlas uživateli.
 - **V testech projektu** obě kontroly spouští `spust_kontroly.sh` nad
   sestaveným webem (vlastní HTTP server, venv s Playwrightem podle
   `scripts/requirements.txt` v `~/.cache/web-kontroly`):
@@ -189,8 +190,8 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   v testech projektu, nahlas to a doplň ho.
 - **Aplikace s přihlášením** (bez sestaveného webu): místo adresáře předej
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
-  (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu
-  smazat; vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
+  (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu smazat;
+  vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
 
 **Jednotky a zápis CSS** (pravidla v `architektura-a-vykon.md`, oddíl
 Jednotky a typografie): po změně CSS nebo stylů v šablonách spusť
@@ -280,8 +281,10 @@ generuje projekt ze SSOT, `llms-full.txt` vzniká po buildu a před
 kompresí ze sestaveného HTML. Kontrola patří do `verify` projektu:
 
 ```bash
-python3 -I skills/web-uprava/scripts/llms_full.py dist      # build, před kompresí
-python3 -I skills/web-uprava/scripts/kontrola_llms.py dist  # verify (staging build: --staging)
+# build, před kompresí
+python3 -I skills/web-uprava/scripts/llms_full.py dist
+# verify (staging build: --staging)
+python3 -I skills/web-uprava/scripts/kontrola_llms.py dist
 ```
 
 - Spouštěj nad produkčním buildem (kanonický origin v odkazech).
@@ -301,15 +304,15 @@ a metadat zkontroluj **sestavený výstup** (stránky, `llms.txt`,
 1. Pravopis a gramatika: překlepy, shoda podmětu s přísudkem, čárky
    (i ve spojkách „buď…, nebo“), pády („Vaši/Vaší“), mezery před
    interpunkcí a chybějící mezery za ní.
-2. Typografie a místní formáty: pomlčky v rozsazích, data, časy, čísla,
+1. Typografie a místní formáty: pomlčky v rozsazích, data, časy, čísla,
    měna; žádné strojové zápisy ze SSOT pro JSON-LD v textu
    (`Mo-Fr 08:00-17:00`).
-3. Úplnost vět: útržky bez podmětu (nadpis ztracený při migraci),
+1. Úplnost vět: útržky bez podmětu (nadpis ztracený při migraci),
    zbytky navigace a výpisy kategorií, hlášky systému („Nenašli jsme
    nic…“), zdvojený text.
-4. Fakta proti SSOT a mezi stránkami: roky, počty let, oblasti
+1. Fakta proti SSOT a mezi stránkami: roky, počty let, oblasti
    působnosti, kontakty, ceny. Rozpor neopravuj odhadem, nahlas ho.
-5. Popisy v `llms.txt` a metadata: jedna věta, která odpovídá obsahu
+1. Popisy v `llms.txt` a metadata: jedna věta, která odpovídá obsahu
    stránky.
 
 **Křížová kontrola:** u změny textů ve více stránkách nebo celého SSOT
