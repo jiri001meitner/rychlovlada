@@ -112,17 +112,9 @@ def _pruchod(
 
 def main() -> int:
     if os.environ.get("CTECKA_RELACE") != "1":
-        os.execvp(
-            "dbus-run-session",
-            [
-                "dbus-run-session",
-                f"--config-file={DBUS}",
-                "--",
-                str(RELACE),
-                sys.executable,
-                *sys.argv,
-            ],
-        )
+        relace = ["dbus-run-session", f"--config-file={DBUS}", "--", RELACE, sys.executable]
+        code: int = subprocess.run([*relace, *sys.argv], check=False).returncode
+        return code
     parser = argparse.ArgumentParser()
     parser.add_argument("cil", help="adresář sestaveného webu nebo adresa běžícího webu")
     parser.add_argument("--scenar", required=True, help="JSON se scénářem průchodu (projekt)")
@@ -145,12 +137,7 @@ def main() -> int:
                 env["LANG"] = env["LC_ALL"] = scenar["jazyk"]
             log = LogOrcy(adresar / "orca.log")
             # Systémový Python: Orca potřebuje PyGObject z balíčků distribuce.
-            orca = subprocess.Popen(
-                ["/usr/bin/python3", str(OBAL), str(log.cesta)],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                env=env,
-            )
+            orca = subprocess.Popen(["/usr/bin/python3", str(OBAL), str(log.cesta)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
             time.sleep(2.0)
             return _vypis(
                 _pruchod(base, scenar, log, args.storage_state, args.headers_file)

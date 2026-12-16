@@ -1,2 +1,2 @@
-playwright==1.65.3
+playwright==1.66.0
 tinycss2==1.5.1

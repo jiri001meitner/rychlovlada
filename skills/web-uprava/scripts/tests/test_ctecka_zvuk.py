@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pathlib
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -21,29 +22,33 @@ PROUDY = (
 )
 
 
-def _pactl(prikaz: list[str], text: bool = True) -> str:
-    return SINKY if prikaz[-1] == "sinks" else PROUDY
+def _pactl(prikaz: list[str], **_volby: object) -> subprocess.CompletedProcess[str]:
+    return subprocess.CompletedProcess(prikaz, 0, stdout=SINKY if prikaz[-1] == "sinks" else PROUDY)
+
+
+def _zmeny(run: mock.MagicMock) -> list[list[str]]:
+    """Příkazy, které něco mění (bez výpisů `pactl list`)."""
+    return [c.args[0] for c in run.call_args_list if c.args[0][1] != "list"]
 
 
 class OdebraniSinku(unittest.TestCase):
     def test_zrusi_jen_proudy_tichého_sinku_a_pak_ho_odebere(self) -> None:
-        with mock.patch.object(zvuk.subprocess, "check_output", side_effect=_pactl), \
-                mock.patch.object(zvuk.subprocess, "run") as run:
+        with mock.patch.object(zvuk.subprocess, "run", side_effect=_pactl) as run:
             zvuk.odebrat_sink("536870913")
-        prikazy = [c.args[0] for c in run.call_args_list]
+        prikazy = _zmeny(run)
         self.assertEqual(
             prikazy,
-            [["pactl", "kill-sink-input", "4120"], ["pactl", "unload-module", "536870913"]],
+            [["/usr/bin/pactl", "kill-sink-input", "4120"], ["/usr/bin/pactl", "unload-module", "536870913"]],
         )
 
     def test_bez_tichého_sinku_neruší_cizí_proudy(self) -> None:
-        def bez_sinku(prikaz: list[str], text: bool = True) -> str:
-            return SINKY.splitlines()[0] + "\n" if prikaz[-1] == "sinks" else PROUDY
+        def bez_sinku(prikaz: list[str], **_volby: object) -> subprocess.CompletedProcess[str]:
+            vystup = SINKY.splitlines()[0] + "\n" if prikaz[-1] == "sinks" else PROUDY
+            return subprocess.CompletedProcess(prikaz, 0, stdout=vystup)
 
-        with mock.patch.object(zvuk.subprocess, "check_output", side_effect=bez_sinku), \
-                mock.patch.object(zvuk.subprocess, "run") as run:
+        with mock.patch.object(zvuk.subprocess, "run", side_effect=bez_sinku) as run:
             zvuk.odebrat_sink("7")
-        self.assertEqual([c.args[0] for c in run.call_args_list], [["pactl", "unload-module", "7"]])
+        self.assertEqual(_zmeny(run), [["/usr/bin/pactl", "unload-module", "7"]])
 
 
 if __name__ == "__main__":

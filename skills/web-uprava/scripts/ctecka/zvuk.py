@@ -24,29 +24,26 @@ def _bezi(pid: str) -> bool:
 
 def nacist_tichy_sink() -> str:
     """Načte tichý sink tohoto běhu (zbylé po skončených bězích odstraní); vrací id modulu."""
-    moduly = subprocess.check_output(["pactl", "list", "short", "modules"], text=True)
+    moduly = subprocess.run(["/usr/bin/pactl", "list", "short", "modules"], capture_output=True, text=True, check=True).stdout
     for radek in moduly.splitlines():
         if f"sink_name={PREDPONA}" in radek:
             pid = radek.split(f"sink_name={PREDPONA}", 1)[1].split()[0]
             if not _bezi(pid):
-                subprocess.run(["pactl", "unload-module", radek.split()[0]], check=False)
-    return subprocess.check_output(
-        [
-            "pactl",
+                subprocess.run(["/usr/bin/pactl", "unload-module", radek.split()[0]], check=False)
+    return subprocess.run([
+            "/usr/bin/pactl",
             "load-module",
             "module-null-sink",
             f"sink_name={SINK}",
             "sink_properties=device.description=Ticha_ctecka",
-        ],
-        text=True,
-    ).strip()
+        ], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def _proudy_v_sinku() -> list[str]:
     """Přehrávané proudy (sink-input) v tichém sinku tohoto běhu."""
-    sinky = subprocess.check_output(["pactl", "list", "short", "sinks"], text=True)
+    sinky = subprocess.run(["/usr/bin/pactl", "list", "short", "sinks"], capture_output=True, text=True, check=True).stdout
     cislo = next((r.split()[0] for r in sinky.splitlines() if r.split()[1:2] == [SINK]), None)
-    proudy = subprocess.check_output(["pactl", "list", "short", "sink-inputs"], text=True)
+    proudy = subprocess.run(["/usr/bin/pactl", "list", "short", "sink-inputs"], capture_output=True, text=True, check=True).stdout
     return [r.split()[0] for r in proudy.splitlines() if cislo and r.split()[1:2] == [cislo]]
 
 
@@ -54,8 +51,8 @@ def odebrat_sink(modul: str) -> None:
     """Odebere tichý sink až bez proudů: zvukový server by proud z odebraného
     sinku přesunul na výchozí výstup a zbytek promluvy by zazněl z reproduktorů."""
     for proud in _proudy_v_sinku():
-        subprocess.run(["pactl", "kill-sink-input", proud], check=False)
-    subprocess.run(["pactl", "unload-module", modul], check=False)
+        subprocess.run(["/usr/bin/pactl", "kill-sink-input", proud], check=False)
+    subprocess.run(["/usr/bin/pactl", "unload-module", modul], check=False)
 
 
 class RecovyServer:
@@ -79,9 +76,8 @@ class RecovyServer:
             'AddModule "espeak-ng" "sd_espeak-ng" "espeak-ng.conf"\n',
             encoding="utf-8",
         )
-        subprocess.run(
-            [
-                "speech-dispatcher",
+        subprocess.run([
+                "/usr/bin/speech-dispatcher",
                 "-d",
                 "-C",
                 str(conf),
@@ -91,10 +87,7 @@ class RecovyServer:
                 str(self.soket),
                 "-P",
                 str(self.pid),
-            ],
-            env={**os.environ, **self.prostredi()},
-            check=True,
-        )
+            ], env={**os.environ, **self.prostredi()}, check=True)
         time.sleep(0.5)
 
     def zastavit(self) -> None:
@@ -102,8 +95,8 @@ class RecovyServer:
         if not self.pid.exists():
             return
         pid = self.pid.read_text().strip()
-        subprocess.run(["pkill", "-TERM", "-P", pid], check=False)
-        subprocess.run(["kill", pid], check=False)
+        subprocess.run(["/usr/bin/pkill", "-TERM", "-P", pid], check=False)
+        subprocess.run(["/usr/bin/kill", pid], check=False)
         konec = time.monotonic() + 5.0
         while _bezi(pid) and time.monotonic() < konec:
             time.sleep(0.1)

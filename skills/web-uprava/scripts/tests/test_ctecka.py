@@ -115,9 +115,10 @@ class KontextVolby(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             hdr = pathlib.Path(tmp) / "headers.json"
             hdr.write_text(json.dumps({"Authorization": "Basic dGVzdA=="}), encoding="utf-8")
-            volby = _kontext_volby(1440, 900, storage_state="/tmp/state.json", headers_file=str(hdr))
+            stav = str(pathlib.Path(tmp) / "state.json")
+            volby = _kontext_volby(1440, 900, storage_state=stav, headers_file=str(hdr))
         self.assertEqual(volby["viewport"], {"width": 1440, "height": 900})
-        self.assertEqual(volby["storage_state"], "/tmp/state.json")
+        self.assertEqual(volby["storage_state"], stav)
         self.assertEqual(volby["extra_http_headers"], {"Authorization": "Basic dGVzdA=="})
 
 
