@@ -13,6 +13,10 @@ from urllib.parse import urlsplit
 # vytváří, stránka používá, jakmile se modul načte.
 IMPORT_RE = re.compile(r"""(?:\bimport\s*\(?\s*|\bfrom\s*)["']([^"']+\.m?js)["']""")
 SLOVO_RE = re.compile(r"[A-Za-z_][\w-]*")
+# Vazba atributu ve Vue (`:class`, `v-bind:class`) a Alpine (`x-bind:class`): prvek atribut
+# dostane až za běhu, ale šablona ho v HTML má. Slova hodnoty vazby `class` a `id` jsou
+# možné třídy a id (výraz `{ 'aktivni': x }` i `x ? 'a' : 'b'`); spíš se promine, než nahlásí.
+VAZBA_RE = re.compile(r"^(?::|v-bind:|x-bind:)(.+)$")
 
 
 @dataclass
@@ -91,6 +95,16 @@ def nacti(dist: Path, cesta: Path) -> Stranka:
         if a.get("id"):
             s.idcka.add(a["id"])
         s.atributy.update(a)
+        for nazev, hodnota in a.items():
+            vazba = VAZBA_RE.match(nazev)
+            if not vazba:
+                continue
+            cil = vazba.group(1)
+            s.atributy.add(cil)
+            if cil == "class":
+                s.tridy.update(SLOVO_RE.findall(hodnota))
+            elif cil == "id":
+                s.idcka.update(SLOVO_RE.findall(hodnota))
         if tag == "link" and "stylesheet" in a.get("rel", "").split():
             soubor = _soubor(dist, cesta, a.get("href", ""))
             if soubor:

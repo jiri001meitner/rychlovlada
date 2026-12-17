@@ -7,7 +7,8 @@ Projde každé HTML v sestaveném webu, načte jeho styly (<link>, <style>)
 a skripty (<script src>, <script> a jejich importy včetně `import('…')`) a nahlásí:
 
 - pravidlo CSS, jehož selektor nemůže nic vybrat na žádné stránce téže
-  šablony (třída, id ani atribut není v HTML ani ve skriptech stránek;
+  šablony (třída, id ani atribut není v HTML, ve vazbě Vue nebo Alpine
+  `:class`/`v-bind:`/`x-bind:`, ani ve skriptech stránek;
   šablona = stránky se stejnými styly a skripty),
 - pravidlo CSS doručené z více zdrojů (dva soubory, nebo <style> vložený
   do více stránek): stahuje se vícekrát, patří do jednoho sdíleného souboru,

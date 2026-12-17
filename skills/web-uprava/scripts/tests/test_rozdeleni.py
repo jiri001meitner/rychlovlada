@@ -90,6 +90,21 @@ class Stranka(unittest.TestCase):
             s = nacti(d, d / "index.html")
         self.assertTrue(s.zna("t", "lina-trida"))
 
+    def test_vazba_vue_a_alpine(self) -> None:
+        """Třída, id a atribut z vazby (`:class`, `v-bind:id`, `x-bind:aria-expanded`) jsou na stránce."""
+        with Dist() as d:
+            (d / "v.html").write_text(
+                '''<tr :class="{'radek-zaplaceno': v.paid, 'radek-nezaplaceno': !v.paid}"></tr>'''
+                '''<i :class="shown ? 'bi-eye-slash' : 'bi-eye'"></i><div v-bind:id="'panel-' + k"></div>'''
+                '<button x-bind:aria-expanded="open"></button>'
+            )
+            s = nacti(d, d / "v.html")
+        for trida in ("radek-zaplaceno", "radek-nezaplaceno", "bi-eye-slash", "bi-eye"):
+            self.assertTrue(s.zna("t", trida), trida)
+        self.assertTrue(s.zna("i", "panel-"))
+        self.assertTrue(s.zna("a", "aria-expanded"))
+        self.assertFalse(s.zna("t", "jina-trida"))
+
     def test_skript_hleda_prvek_ktery_chybi(self) -> None:
         with Dist() as d:
             s = nacti(d, d / "index.html")

@@ -228,7 +228,8 @@ bash skills/web-uprava/scripts/spust_rozdeleni.sh dist
 ```
 
 - Hlásí pravidlo CSS, které na stránce nemůže nic vybrat (třída, id ani
-  atribut není v HTML ani ve skriptech stránky), a skript, který na
+  atribut není v HTML, ve vazbě Vue nebo Alpine `:class`, `v-bind:`,
+  `x-bind:` ani ve skriptech stránky), a skript, který na
   stránce nenajde žádný ze svých prvků. Stránky se stejným nálezem
   vypíše jednou, takže je vidět šablona.
 - Náprava je přesun stylu nebo skriptu ke komponentě, ne výjimka.

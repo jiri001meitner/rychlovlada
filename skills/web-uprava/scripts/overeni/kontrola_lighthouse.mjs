@@ -1,15 +1,19 @@
 // Sdílené laboratorní měření Lighthouse (mobilní profil, simulovaný throttling, medián).
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { parseArgs, resolveChrome, withTarget } from './server.mjs';
 
 const cacheDir = process.env.OVERENI_CACHE;
 const require = createRequire(path.join(cacheDir, 'package.json'));
 const { chromium } = require('playwright');
 const lhBin = path.join(cacheDir, 'node_modules', '.bin', 'lighthouse');
+// Asynchronně: lokální HTTP server z withTarget běží v témže event loopu,
+// synchronní execFileSync by ho zablokoval a Lighthouse by navždy visel.
+const execFileAsync = promisify(execFile);
 
 const median = (vals) => {
   const s = [...vals].sort((a, b) => a - b);
@@ -40,7 +44,10 @@ try {
           '--quiet',
         ];
         if (opts.headersFile) args.push(`--extra-headers=${opts.headersFile}`);
-        execFileSync(lhBin, args, { env: { ...process.env, CHROME_PATH: chromePath }, stdio: 'pipe' });
+        await execFileAsync(lhBin, args, {
+          env: { ...process.env, CHROME_PATH: chromePath },
+          maxBuffer: 64 * 1024 * 1024,
+        });
         const data = JSON.parse(fs.readFileSync(outPath, 'utf8'));
         samples.push({
           perf: Math.round((data.categories.performance?.score ?? 0) * 100),
