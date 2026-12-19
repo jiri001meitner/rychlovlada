@@ -23,6 +23,8 @@ main() {
     python3 -m venv "$venv"
     "$venv/bin/pip" install -q -r "$here/requirements.txt"
   fi
+  # Orca potřebuje okno, tedy plný Chromium ve verzi daného Playwrightu. Stažený se přeskočí.
+  "$python" -m playwright install --no-shell chromium >&2
   # Výpisy gnome-shellu a služeb relace jdou do logu, výsledek na stdout.
   local relace_log
   relace_log="$(mktemp -t ctecka-relace-XXXXXX.log)"
