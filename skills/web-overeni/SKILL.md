@@ -4,7 +4,7 @@ description: "Úplné akceptační ověření webu nebo webového rozhraní, spo
 metadata:
   guard:
     commands:
-      - "(?:^|[;&|(\\n]\\s*)(?:npx\\s+)?(?:\\S*/)?lighthouse\\s"
+      - "(?:^|[;&|(\\n]\\s*)(?:npx\\s+)?(?:[^\\s/;&|(]*/)*lighthouse\\s"
     requires:
       - "~/weby/knowledge/standardy/zakladni-pravidla.md"
       - "~/weby/knowledge/standardy/INDEX.md"
