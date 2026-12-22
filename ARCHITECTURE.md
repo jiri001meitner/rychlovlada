@@ -52,7 +52,8 @@ _includes/working_day.html ────► Pravidelná otevírací doba (HTML te
    └──► _includes/dovolena.html► Dočasná dovolená a odstávky (Schema.org
                                  specialOpeningHoursSpecification)
 
-_posts/YYYY-MM-DD-*.html ──────► Veřejná oznámení a aktuality (změny provozu, novinky)
+_posts/YYYY-MM-DD-*.html ──────► Veřejná oznámení a aktuality
+                                (změny provozu, novinky)
 ```
 
 ### Přehled konkrétních umístění

@@ -64,9 +64,12 @@ To aktualizuje `package.json`, `package-lock.json` a stáhne soubory do
 - Clean Blog SCSS a JS:
 
   ```bash
-  cp node_modules/startbootstrap-clean-blog/src/scss/styles.scss assets/vendor/startbootstrap-clean-blog/scss/
-  cp node_modules/startbootstrap-clean-blog/src/scss/_variables.scss assets/vendor/startbootstrap-clean-blog/scss/
-  cp node_modules/startbootstrap-clean-blog/src/js/scripts.js assets/vendor/startbootstrap-clean-blog/js/
+  cp node_modules/startbootstrap-clean-blog/src/scss/styles.scss \
+    assets/vendor/startbootstrap-clean-blog/scss/
+  cp node_modules/startbootstrap-clean-blog/src/scss/_variables.scss \
+    assets/vendor/startbootstrap-clean-blog/scss/
+  cp node_modules/startbootstrap-clean-blog/src/js/scripts.js \
+    assets/vendor/startbootstrap-clean-blog/js/
   ```
 
 ### Krok 3: Oprava importu v Clean Blog SCSS

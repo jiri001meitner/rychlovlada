@@ -48,7 +48,8 @@ Když se dílna chystá na dovolenou:
 
      ```html
      <div><h4 class="section-heading">Dovolená:</h4>
-     <div itemprop="specialOpeningHoursSpecification" itemscope itemtype="https://schema.org/OpeningHoursSpecification">
+     <div itemprop="specialOpeningHoursSpecification" itemscope
+          itemtype="https://schema.org/OpeningHoursSpecification">
        <time itemprop="validFrom" datetime="2025-08-04"></time>
        <time itemprop="validThrough" datetime="2025-08-17"></time>
        <meta itemprop="dayOfWeek" content="https://schema.org/Monday">

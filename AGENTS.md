@@ -36,17 +36,17 @@ ______________________________________________________________________
 a otestované postupy pro správu webu. Odpovídá-li zadání některému skillu, načti
 jeho `SKILL.md` dříve, než začneš provádět změny.
 
-- \[`skills/aktualizace-oteviraci-doby/SKILL.md`\](file:///home/medved/weby/rychlovlada/skills/aktualizace-oteviraci-doby/SKILL.md):
+- [`skills/aktualizace-oteviraci-doby/SKILL.md`](file:///home/medved/weby/rychlovlada/skills/aktualizace-oteviraci-doby/SKILL.md):
   Změna běžné otevírací doby: synchronní úprava textu a Schema.org
   `itemprop="openingHours"`, volitelně oznámení v `_posts/`.
-- \[`skills/nastaveni-dovolene/SKILL.md`\](file:///home/medved/weby/rychlovlada/skills/nastaveni-dovolene/SKILL.md):
+- [`skills/nastaveni-dovolene/SKILL.md`](file:///home/medved/weby/rychlovlada/skills/nastaveni-dovolene/SKILL.md):
   Aktivace celozávodní dovolené či mimořádné odstávky
   v `_includes/dovolena.html` (Schema.org `specialOpeningHoursSpecification`)
   a její následná deaktivace.
-- \[`skills/pridani-aktuality/SKILL.md`\](file:///home/medved/weby/rychlovlada/skills/pridani-aktuality/SKILL.md):
+- [`skills/pridani-aktuality/SKILL.md`](file:///home/medved/weby/rychlovlada/skills/pridani-aktuality/SKILL.md):
   Publikace nového článku v `_posts/`, správný frontmatter, vložení obrázku,
   includy pro kontakt a otevírací dobu.
-- \[`skills/aktualizace-frontend-knihoven/SKILL.md`\](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md):
+- [`skills/aktualizace-frontend-knihoven/SKILL.md`](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md):
   Povýšení verzí Bootstrapu a šablony Clean Blog, kopírování do
   `assets/vendor/`, úprava relativního importu v SCSS a výpočet SRI hashů pro
   CDN.
@@ -61,22 +61,23 @@ Než začneš kód prohledávat a hádat naslepo, podívej se do této mapy (det
 v `ARCHITECTURE.md` a `knowledge/provozni-udaje-a-strukturovana-data.md`):
 
 - **Otevírací doba:**
-  \[`_includes/working_day.html`\](file:///home/medved/weby/rychlovlada/\_includes/working_day.html)
+  [`_includes/working_day.html`](file:///home/medved/weby/rychlovlada/\_includes/working_day.html)
   - Vždy musí být synchronizován HTML text i atribut `itemprop="openingHours"`!
 - **Dovolená:**
-  \[`_includes/dovolena.html`\](file:///home/medved/weby/rychlovlada/\_includes/dovolena.html)
+  [`_includes/dovolena.html`](file:///home/medved/weby/rychlovlada/\_includes/dovolena.html)
   - Odkomentovává se a zakomentovává uvnitř bloku `<!-- ... -->`.
 - **Kontaktní identita (IČO, adresa, telefony, GPS):**
-  \[`_config.yml`\](file:///home/medved/weby/rychlovlada/\_config.yml)
+  [`_config.yml`](file:///home/medved/weby/rychlovlada/\_config.yml)
   - V šablonách se zobrazuje přes
-    \[`_includes/h-card.html`\](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
+    [`_includes/h-card.html`](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
 - **E-mail:**
-  \[`_includes/h-card.html`\](file:///home/medved/weby/rychlovlada/\_includes/h-card.html)
+  [`_includes/h-card.html`](file:///home/medved/weby/rychlovlada/\_includes/h-card.html)
   - Je chráněn proti robotům sestavováním v JavaScriptu při kliku.
 - **Služby:**
-  \[`sluzby.html`\](file:///home/medved/weby/rychlovlada/sluzby.html)
-  a \[`_includes/h-card.html`\](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
-- **Aktuality:** \[`_posts/`\](file:///home/medved/weby/rychlovlada/\_posts/).
+  [`sluzby.html`](file:///home/medved/weby/rychlovlada/sluzby.html)
+  a
+  [`_includes/h-card.html`](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
+- **Aktuality:** [`_posts/`](file:///home/medved/weby/rychlovlada/\_posts/).
 
 ______________________________________________________________________
 

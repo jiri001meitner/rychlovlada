@@ -14,15 +14,15 @@ ______________________________________________________________________
 
 Tento repozitář používá standardizovanou dokumentaci pro lidi i AI agenty:
 
-- \[**`AGENTS.md`**\](file:///home/medved/weby/rychlovlada/AGENTS.md): **Hlavní
+- [**`AGENTS.md`**](file:///home/medved/weby/rychlovlada/AGENTS.md): **Hlavní
   a jediný závazný zdroj pravidel** pro AI agenty a vývojáře (`CLAUDE.md`,
   `GEMINI.md`, `COPILOT.md` jsou symlinky).
-- \[**`ARCHITECTURE.md`**\](file:///home/medved/weby/rychlovlada/ARCHITECTURE.md):
+- [**`ARCHITECTURE.md`**](file:///home/medved/weby/rychlovlada/ARCHITECTURE.md):
   **Popis architektury webu**: tři vrstvy, tok dat, komponenty, co je verzované
   a co generované.
-- \[**`skills/`**\](file:///home/medved/weby/rychlovlada/skills/): **Katalog
+- [**`skills/`**](file:///home/medved/weby/rychlovlada/skills/): **Katalog
   opakovaných postupů**: standardizované návody krok za krokem pro správu webu.
-- \[**`knowledge/`**\](file:///home/medved/weby/rychlovlada/knowledge/):
+- [**`knowledge/`**](file:///home/medved/weby/rychlovlada/knowledge/):
   **Projektová znalostní báze**: gotchas, úskalí a technické poznatky vázané na
   tento web (rejstřík v `knowledge/INDEX.md`).
 
@@ -33,27 +33,33 @@ ______________________________________________________________________
 Nejčastější úkoly a kde se nachází jejich zdroj pravdy:
 
 - **Otevírací doba:**
-  \[`_includes/working_day.html`\](file:///home/medved/weby/rychlovlada/\_includes/working_day.html)
+  [`_includes/working_day.html`](file:///home/medved/weby/rychlovlada/\_includes/working_day.html)
   (HTML text + Schema.org `itemprop="openingHours"`). Postup viz
-  \[skill `aktualizace-oteviraci-doby`\](file:///home/medved/weby/rychlovlada/skills/aktualizace-oteviraci-doby/SKILL.md).
+  [skill
+  `aktualizace-oteviraci-doby`](file:///home/medved/weby/rychlovlada/skills/aktualizace-oteviraci-doby/SKILL.md).
 - **Dovolená a odstávky:**
-  \[`_includes/dovolena.html`\](file:///home/medved/weby/rychlovlada/\_includes/dovolena.html)
+  [`_includes/dovolena.html`](file:///home/medved/weby/rychlovlada/\_includes/dovolena.html)
   (vkládá se do otevírací doby, Schema.org `specialOpeningHoursSpecification`).
   Postup viz
-  \[skill `nastaveni-dovolene`\](file:///home/medved/weby/rychlovlada/skills/nastaveni-dovolene/SKILL.md).
+  [skill
+  `nastaveni-dovolene`](file:///home/medved/weby/rychlovlada/skills/nastaveni-dovolene/SKILL.md).
 - **Kontakty a identita:**
-  \[`_config.yml`\](file:///home/medved/weby/rychlovlada/\_config.yml) (adresa,
+  [`_config.yml`](file:///home/medved/weby/rychlovlada/\_config.yml) (adresa,
   telefon, IČO, GPS, odkazy na mapy)
-  a \[`_includes/h-card.html`\](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
+  a
+  [`_includes/h-card.html`](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
 - **Aktuality a články:**
-  \[`_posts/`\](file:///home/medved/weby/rychlovlada/\_posts/). Postup viz
-  \[skill `pridani-aktuality`\](file:///home/medved/weby/rychlovlada/skills/pridani-aktuality/SKILL.md).
+  [`_posts/`](file:///home/medved/weby/rychlovlada/\_posts/). Postup viz
+  [skill
+  `pridani-aktuality`](file:///home/medved/weby/rychlovlada/skills/pridani-aktuality/SKILL.md).
 - **Nabídka služeb:**
-  \[`sluzby.html`\](file:///home/medved/weby/rychlovlada/sluzby.html)
-  a \[`_includes/h-card.html`\](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
+  [`sluzby.html`](file:///home/medved/weby/rychlovlada/sluzby.html)
+  a
+  [`_includes/h-card.html`](file:///home/medved/weby/rychlovlada/\_includes/h-card.html).
 
 Podrobné vysvětlení sémantiky je
-v \[`knowledge/provozni-udaje-a-strukturovana-data.md`\](file:///home/medved/weby/rychlovlada/knowledge/provozni-udaje-a-strukturovana-data.md).
+v
+[`knowledge/provozni-udaje-a-strukturovana-data.md`](file:///home/medved/weby/rychlovlada/knowledge/provozni-udaje-a-strukturovana-data.md).
 
 ______________________________________________________________________
 
@@ -96,7 +102,8 @@ Web nepoužívá `node_modules` za běhu:
 - **CDN knihovny:** Bootstrap JS a Font Awesome jsou odkazované z CDN se
   striktním **SRI hashem** (Subresource Integrity).
 - Postup aktualizace knihoven popisuje
-  \[skill `aktualizace-frontend-knihoven`\](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md).
+  [skill
+  `aktualizace-frontend-knihoven`](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md).
 
 ______________________________________________________________________
 

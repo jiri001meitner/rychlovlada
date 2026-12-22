@@ -148,7 +148,8 @@ písma jdou z původu webu (žádná služba třetí strany), načtou se a vykre
 a náhradní písmo nerozbije vzhled:
 
 ```bash
-python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jednou
+# jednou
+python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
 /tmp/pwvenv/bin/python skills/web-uprava/scripts/kontrola_pisem.py \
   http://127.0.0.1:<port>/ --expect "Archivo,Martian Mono" --out <snímky>
 ```
@@ -198,7 +199,8 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
 Jednotky a typografie): po změně CSS nebo stylů v šablonách spusť
 
 ```bash
-bash skills/web-uprava/scripts/stylelint/spust_stylelint.sh 'src/**/*.{css,astro}'
+bash skills/web-uprava/scripts/stylelint/spust_stylelint.sh \
+  'src/**/*.{css,astro}'
 ```
 
 - Hlídá `px` mimo čáry, stíny, rozmazání a minimální velikost cílů, `vh`,

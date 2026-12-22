@@ -64,8 +64,10 @@ Tu 08:00-18:00, We 08:00-18:00, Th 08:00-18:00, Fr 08:00-14:00`.
 Uvnitř daného `<div>`:
 
 ```html
-Pondělí–Čtvrtek: <strong><time datetime="08:00">08:00</time>–<time datetime="18:00">18:00</time></strong><br>
-Pátek: <strong><time datetime="08:00">08:00</time>–<time datetime="14:00">14:00</time></strong><br>
+Pondělí–Čtvrtek: <strong><time datetime="08:00">08:00</time>–<time
+datetime="18:00">18:00</time></strong><br>
+Pátek: <strong><time datetime="08:00">08:00</time>–<time
+datetime="14:00">14:00</time></strong><br>
 Sobota–Neděle: <strong>Zavřeno</strong>
 ```
 
