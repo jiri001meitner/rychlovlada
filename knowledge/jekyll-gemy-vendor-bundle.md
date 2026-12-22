@@ -5,11 +5,11 @@ Zjištěno 2026-08-18 při aktualizaci gemů.
 ## Nesourodý stav verzování
 
 | soubor | v gitu? | důsledek |
-|---|---|---|
-| `Gemfile` | ano | |
+| -- | -- | -- |
+| `Gemfile` | ano |  |
 | `.bundle/config` | ano | nastavuje `BUNDLE_PATH: vendor/bundle` |
 | `Gemfile.lock` | **ne** (je v `.gitignore`) | CI řeší závislosti načisto |
-| `vendor/bundle/**` | **ano**, 2 700+ souborů gemů | |
+| `vendor/bundle/**` | **ano**, 2 700+ souborů gemů |  |
 
 Protože lockfile v gitu není, `bundle install` v GitHub Actions **rozhoduje
 o verzích sám** a nainstaluje nejnovější vyhovující. Produkce tedy může stavět
@@ -29,7 +29,7 @@ bundle clean --force
 
 `sass-embedded` 1.80 → 1.102 začal `rgb()` vypisovat v procentech:
 
-```
+```text
 rgb(0, 53.2, 64.4)  →  rgb(0%, 20.862745098%, 25.2549019608%)
 ```
 

@@ -84,6 +84,8 @@ exclude:
   - COPILOT.md
   - README.md
   - LICENSE
+  # strážce agentů, hooky a kontroly repozitáře (scripts/agent_guard/)
+  - scripts/
   # sestavovací metadata, na webu nemají co dělat
   - package.json
   - package-lock.json
