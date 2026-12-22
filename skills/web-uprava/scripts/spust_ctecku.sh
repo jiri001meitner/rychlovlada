@@ -8,6 +8,10 @@
 # (${XDG_CACHE_HOME:-~/.cache}/web-kontroly). Chybí-li v systému Orca,
 # gnome-shell nebo speech-dispatcher, skript skončí chybou: kontrolu nejde
 # přeskočit potichu.
+#
+# Orca je z hlavní větve, sestavená do ${XDG_CACHE_HOME:-~/.cache}/web-kontroly/orca
+# (ctecka/orca_main.py); bez balíků pro sestavení běží systémová a výsledek
+# nese řádek VAROVÁNÍ. --orca system spustí rovnou systémovou.
 set -Eeuo pipefail
 
 main() {

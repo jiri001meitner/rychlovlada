@@ -12,7 +12,9 @@ import re
 import time
 import unicodedata
 
-_RADEK = re.compile(r"SPEECH OUTPUT: '(.*)'(?: \{.*\})?$")
+# Za textem je hlas: Orca 50 ` {'established': …}` na jednom řádku, Orca 52
+# (main) bez mezery a hlas s jazykem rozepsaný na další řádky.
+_RADEK = re.compile(r"SPEECH OUTPUT: '(.*)' ?(?:\{.*)?$")
 
 
 def norm(text: str) -> str:

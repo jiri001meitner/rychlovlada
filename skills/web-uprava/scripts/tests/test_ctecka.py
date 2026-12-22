@@ -23,6 +23,21 @@ RADKY = [
 ]
 
 
+class FormatLogu(unittest.TestCase):
+    def test_orca_52_bez_mezery_pred_hlasem(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cesta = pathlib.Path(tmp) / "orca.log"
+            cesta.write_text(
+                "11:03:43.534091 - SPEECH OUTPUT: 'Čtečka zapnuta.'{'established': 'False'}\n"
+                "11:03:43.534200 - SPEECH OUTPUT: 'button.' {'established': False}\n"
+                "11:03:45.220289 - SPEECH OUTPUT: 'SKIP TO MAIN CONTENT'{'established': 'False',\n"
+                " 'family': \"{'dialect': '', 'lang': 'en'}\",\n"
+                " 'voice-type': 'hyperlink'}\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(LogOrcy(cesta).vyslovene(), ["Čtečka zapnuta.", "button.", "SKIP TO MAIN CONTENT"])
+
+
 class Normalizace(unittest.TestCase):
     def test_interpunkce_a_velikost_pismen(self) -> None:
         self.assertEqual(norm("Schody S030, 3 z 111"), "schody s030 3 z 111")

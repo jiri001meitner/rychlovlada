@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { hlidanyChrome } from './chrome_hlidac.mjs';
 import { parseArgs, resolveChrome, withTarget } from './server.mjs';
 
 const cacheDir = process.env.OVERENI_CACHE;
@@ -24,6 +25,17 @@ const median = (vals) => {
 const opts = parseArgs(process.argv.slice(2));
 const chromePath = resolveChrome(chromium);
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'web-lh-'));
+const chromeEnv = hlidanyChrome(chromePath, tmpDir);
+// Při přerušení (Ctrl+C, časový limit) uklidit i adresář testu; Chromium
+// zabije jádro (chrome_hlidac.mjs).
+let lighthouse = null;
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(signal, () => {
+    lighthouse?.kill('SIGKILL');
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    process.exit(128 + os.constants.signals[signal]);
+  });
+}
 
 try {
   await withTarget(opts.target, async (base) => {
@@ -44,10 +56,13 @@ try {
           '--quiet',
         ];
         if (opts.headersFile) args.push(`--extra-headers=${opts.headersFile}`);
-        await execFileAsync(lhBin, args, {
-          env: { ...process.env, CHROME_PATH: chromePath },
+        const beh = execFileAsync(lhBin, args, {
+          env: { ...process.env, ...chromeEnv },
           maxBuffer: 64 * 1024 * 1024,
         });
+        lighthouse = beh.child;
+        await beh;
+        lighthouse = null;
         const data = JSON.parse(fs.readFileSync(outPath, 'utf8'));
         samples.push({
           perf: Math.round((data.categories.performance?.score ?? 0) * 100),

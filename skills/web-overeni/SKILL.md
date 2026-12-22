@@ -26,18 +26,18 @@ Pravidla, tabulka kontrol a význam výsledků jsou v
 ## 1. Příprava
 
 1. Načti `zakladni-pravidla.md`, `INDEX.md`, `overovani.md` a moduly, které
-   odpovídají obsahu webu (tabulka v `INDEX.md`, řádek „Produkční vydání“).
+   odpovídají obsahu webu (seznam v `INDEX.md`, položka „Produkční vydání“).
 1. Z faktů projektu vezmi příkazy, kanonický origin a CSP. Chybějící fakt
    nahlas; dotčená kontrola bude NOT TESTED.
 1. Sestav **produkční** výstup. Testuje se sestavený výstup, ne zdroje.
 
 ## 2. Kontroly
 
-Projdi všechny řádky tabulky „Úplný protokol“ v `overovani.md`. Použij
+Projdi všechny položky seznamu „Úplný protokol“ v `overovani.md`. Použij
 existující nástroje projektu; ekvivalentní nástroj zapiš do zprávy.
 
 **Otázka „splňujeme pravidla?“ se zodpoví zjištěním, ne odhadem ani
-„nevím“.** Kromě tabulky projdi každý požadavek MUSÍ / NESMÍ / MĚL BY
+„nevím“.** Kromě seznamu projdi každý požadavek MUSÍ / NESMÍ / MĚL BY
 z načtených modulů, který žádný nástroj nehlídá (např. jednotky `px`
 proti `rem`, breakpointy v `em`, design tokeny, `scroll-behavior`), a ověř
 ho ve zdrojích a v sestaveném výstupu (`rg`, vypočtené styly

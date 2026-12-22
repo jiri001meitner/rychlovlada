@@ -12,15 +12,26 @@
 # Venv s Playwrightem podle requirements.txt si založí jednou v ${XDG_CACHE_HOME:-~/.cache}/web-kontroly
 # (balík python3-playwright z apt je neúplný). Snímky obou variant jdou do $KONTROLY_OUT, jinak do
 # dočasného adresáře, jehož cestu skript vypíše.
+# Stránky se kontrolují souběžně ve skupinách: KONTROLY_SOUBEZNE (výchozí polovina jader, 1 = za sebou).
 set -Eeuo pipefail
 
 SERVER_PID=""   # globální: trap EXIT běží až po návratu z main()
+GROUP_PIDS=()   # souběžné skupiny stránek; po přerušení nesmí zůstat běžet
 
 stop_server() { [[ -z "$SERVER_PID" ]] || kill "$SERVER_PID" 2>/dev/null || true; }
+
+cleanup() {
+  local pid
+  for pid in "${GROUP_PIDS[@]}"; do pkill -TERM -P "$pid" 2>/dev/null || true; kill "$pid" 2>/dev/null || true; done
+  stop_server
+}
 
 die() { printf 'spust_kontroly: %s\n' "$*" >&2; exit 2; }
 
 main() {
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   local here target expect="" pages="/" allow="" allow_origin="" allow_service="" state=""
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   [[ $# -ge 1 ]] || die "chybí adresář sestaveného webu nebo adresa aplikace"
@@ -57,7 +68,6 @@ main() {
     port="$("$python" -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')"
     "$python" -m http.server "$port" --bind 127.0.0.1 --directory "$dist" >/dev/null 2>&1 &
     SERVER_PID=$!
-    trap stop_server EXIT
     for _ in $(seq 50); do
       curl -fsS -o /dev/null "http://127.0.0.1:$port/" 2>/dev/null && break
       sleep 0.1
@@ -72,11 +82,33 @@ main() {
 
   local out="${KONTROLY_OUT:-$(mktemp -d)}" status=0
   printf 'snímky: %s\n' "$out"
-  "$python" "$here/kontrola_puvodu.py" "${urls[@]}" --allow-origin "$allow_origin" \
-    --allow-service "$allow_service" "${extra[@]}" || status=1
-  "$python" "$here/kontrola_pisem.py" "${urls[@]}" --expect "$expect" --allow "$allow" --allow-origin "$allow_origin" \
-    --out "$out" "${extra[@]}" || status=1
-  "$python" "$here/kontrola_preteceni.py" "${urls[@]}" "${extra[@]}" || status=1
+  # Stránky se rozdělí do skupin, které běží souběžně (každá ve vlastním
+  # prohlížeči); kontroly jsou stejné, jen nečekají jedna na druhou. Výstup
+  # skupin se vypíše v původním pořadí stránek.
+  local groups="${KONTROLY_SOUBEZNE:-$(( $(nproc) / 2 ))}" logs i
+  (( groups >= 1 )) || groups=1
+  (( groups <= ${#urls[@]} )) || groups=${#urls[@]}
+  logs="$(mktemp -d)"
+  for (( i = 0; i < groups; i++ )); do
+    local -a part=()
+    local j
+    for (( j = i; j < ${#urls[@]}; j += groups )); do part+=("${urls[j]}"); done
+    (
+      rc=0
+      "$python" "$here/kontrola_puvodu.py" "${part[@]}" --allow-origin "$allow_origin" \
+        --allow-service "$allow_service" "${extra[@]}" || rc=1
+      "$python" "$here/kontrola_pisem.py" "${part[@]}" --expect "$expect" --allow "$allow" \
+        --allow-origin "$allow_origin" --out "$out" "${extra[@]}" || rc=1
+      "$python" "$here/kontrola_preteceni.py" "${part[@]}" "${extra[@]}" || rc=1
+      exit "$rc"
+    ) >"$logs/$i.log" 2>&1 &
+    GROUP_PIDS+=("$!")
+  done
+  for (( i = 0; i < groups; i++ )); do
+    wait "${GROUP_PIDS[i]}" || status=1
+    cat "$logs/$i.log"
+  done
+  rm -rf -- "$logs"
   # type="password" jen pro heslo účtu (html-semantika.md); u sestaveného webu nad jeho HTML
   [[ -z "${dist:-}" ]] || "$python" "$here/kontrola_hesel.py" "$dist" || status=1
   return "$status"

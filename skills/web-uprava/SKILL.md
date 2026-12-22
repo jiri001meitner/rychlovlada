@@ -110,8 +110,8 @@ v `AGENTS.md` přísnější požadavek, platí ten.
 ## 1. Načti pravidla
 
 1. `zakladni-pravidla.md` a `INDEX.md` (strážce bez nich změnu nepustí).
-1. Podle tabulky „Co načíst podle úlohy“ v `INDEX.md` načti moduly, kterých
-   se změna týká. Spadá-li do více řádků, načti moduly ze všech.
+1. Podle seznamu „Co načíst podle úlohy“ v `INDEX.md` načti moduly, kterých
+   se změna týká. Spadá-li do více položek, načti moduly ze všech.
 
 ## 2. Zjisti fakta projektu
 
@@ -181,13 +181,14 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright   # jed
   `--allow-origin <vlastní CDN>` a `--allow-service <schválená služba>`.
   Obě volby ber jen z faktů projektu; službu, která tam není (např.
   reCAPTCHA), nepřidávej do příkazu, ale nahlas uživateli.
-- **V testech projektu** obě kontroly spouští `spust_kontroly.sh` nad
-  sestaveným webem (vlastní HTTP server, venv s Playwrightem podle
+- **V testech projektu** obě kontroly spouští `spust_kontroly.sh` nad sestaveným
+  webem (vlastní HTTP server, venv s Playwrightem podle
   `scripts/requirements.txt` v `~/.cache/web-kontroly`):
   `bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "…"
-  --pages "/ /cs/"` jako `npm run check:pisma` v `verify`. Určená písma,
-  vlastní CDN a schválené služby ber z faktů projektu. Chybí-li krok
-  v testech projektu, nahlas to a doplň ho.
+  --pages "/ /cs/"`
+  jako `npm run check:pisma` v `verify`. Určená písma, vlastní CDN a schválené
+  služby ber z faktů projektu. Chybí-li krok v testech projektu, nahlas to
+  a doplň ho.
 - **Aplikace s přihlášením** (bez sestaveného webu): místo adresáře předej
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
   (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu smazat;
@@ -252,6 +253,13 @@ bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
 
 - Běží v izolované relaci (vlastní D-Bus, AT-SPI a headless gnome-shell),
   řeč jde do tichého sinku. Orcu, kterou uživatel používá, neovlivní.
+- Orca je z hlavní větve (`main`), sestavená do cache a aktualizovaná
+  nejvýš jednou týdně, protože Orca z distribuce nese chyby, které main
+  už opravil (Orca 50.3 občas neohlásí fokus v poli); systémovou spustí
+  `--orca system`. Selže-li nový commit, test se
+  sám zopakuje s posledním dobrým a rozliší chybu Orcy od chyby webu.
+  Řádek `VAROVÁNÍ` ve výsledku ohlas uživateli. Postup a balíky pro
+  sestavení: `knowledge/weby/ctecka-obrazovky-orca.md`, oddíl Orca z main.
 - Scénář je JSON projektu (vzor `e2e/ctecka.json` v kovarstvikucera):
   `jazyk`, `okno` a stránky (`adresa`, volitelně `cekej` a `odpovedi`:
   podstrčené odpovědi API, aby průchod formulářem nic neodeslal) s kroky.

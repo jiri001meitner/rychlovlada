@@ -28,7 +28,7 @@ neopakuje. Zakládá-li se zároveň repozitář, postupuj nejdřív podle skill
 
 ## 1. Načti pravidla
 
-Načti `zakladni-pravidla.md`, `INDEX.md` a podle řádku „Nový web nebo nové
+Načti `zakladni-pravidla.md`, `INDEX.md` a podle položky „Nový web nebo nové
 webové rozhraní“ všechny relevantní moduly. U prodeje spotřebitelům
 (objednávky, platby, vouchery) i oddíl o prodeji na dálku
 v `soukromi-a-pravo-cz.md`.

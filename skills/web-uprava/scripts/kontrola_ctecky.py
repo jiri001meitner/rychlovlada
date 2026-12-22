@@ -28,7 +28,8 @@ import threading
 import time
 from typing import Any
 
-from ctecka import zvuk
+from ctecka import behy, zvuk
+from ctecka.orca_main import Orca
 from ctecka.pruchod import projit
 from ctecka.rec import LogOrcy
 
@@ -46,26 +47,6 @@ def _server(cil: str) -> tuple[str, http.server.ThreadingHTTPServer | None]:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), obsluha)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_address[1]}", server
-
-
-def _vypis(vysledky: list[dict[str, Any]]) -> int:
-    chyb = 0
-    for v in vysledky:
-        stav = "FAIL" if v["chyby"] else "PASS"
-        chyb += bool(v["chyby"])
-        print(f"{stav}  {v['popis']}")
-        print(f"      očekáváno: {' | '.join(v['ocekavano']) or '-'}")
-        print(f"      Orca:      {' | '.join(v['rec']) or '(ticho)'}")
-        for chyba in v["chyby"]:
-            print(f"      ! {chyba}")
-    if not vysledky:
-        print("FAIL: scénář nemá žádný krok", file=sys.stderr)
-        return 1
-    if all(not v["rec"] for v in vysledky):
-        print("FAIL: Orca nevyslovila nic (relace, AT-SPI nebo řečový server)", file=sys.stderr)
-        return 1
-    print(f"RESULT: {'FAIL' if chyb else 'PASS'} ({len(vysledky) - chyb}/{len(vysledky)} kroků)")
-    return 1 if chyb else 0
 
 
 def _kontext_volby(
@@ -110,9 +91,23 @@ def _pruchod(
             prohlizec.close()
 
 
+def _spustit_orcu(orca: Orca, log: LogOrcy, env: dict[str, str]) -> subprocess.Popen[bytes]:
+    # Systémový Python: Orca potřebuje PyGObject z balíčků distribuce.
+    prikaz = ["/usr/bin/python3", str(OBAL), str(log.cesta), str(orca.program)]
+    return subprocess.Popen(prikaz, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**env, **orca.prostredi()})
+
+
+def _zastavit(orca: subprocess.Popen[bytes]) -> None:
+    orca.terminate()
+    try:
+        orca.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        orca.kill()
+
+
 def main() -> int:
     if os.environ.get("CTECKA_RELACE") != "1":
-        relace = ["dbus-run-session", f"--config-file={DBUS}", "--", RELACE, sys.executable]
+        relace = ["dbus-run-session", f"--config-file={DBUS}", "--", str(RELACE), sys.executable]
         code: int = subprocess.run([*relace, *sys.argv], check=False).returncode
         return code
     parser = argparse.ArgumentParser()
@@ -121,6 +116,8 @@ def main() -> int:
     parser.add_argument("--log", help="kam uložit ladicí log Orcy (diagnostika)")
     parser.add_argument("--storage-state", help="Playwright storageState JSON pro přihlášený web")
     parser.add_argument("--headers-file", help="JSON soubor s HTTP hlavičkami (např. Authorization)")
+    parser.add_argument("--orca", choices=["main", "system"], default="main",
+                        help="Orca z main sestavená do cache (výchozí), nebo systémová")
     args = parser.parse_args()
     scenar = json.loads(pathlib.Path(args.scenar).read_text(encoding="utf-8"))
 
@@ -129,28 +126,25 @@ def main() -> int:
         base, server = _server(args.cil)
         sink = zvuk.nacist_tichy_sink()
         rec = zvuk.RecovyServer(adresar)
-        orca: subprocess.Popen[bytes] | None = None
+
+        def beh(orca: Orca) -> list[dict[str, Any]]:
+            log = LogOrcy(adresar / f"orca-{orca.commit or 'system'}.log")
+            proces = _spustit_orcu(orca, log, env)
+            try:
+                time.sleep(2.0)
+                return _pruchod(base, scenar, log, args.storage_state, args.headers_file)
+            finally:
+                _zastavit(proces)
+                if args.log and log.cesta.exists():
+                    shutil.copyfile(log.cesta, args.log)
+
         try:
             rec.spustit()
             env = {**os.environ, **rec.prostredi(), "GNOME_ACCESSIBILITY": "1"}
             if "jazyk" in scenar:
                 env["LANG"] = env["LC_ALL"] = scenar["jazyk"]
-            log = LogOrcy(adresar / "orca.log")
-            # Systémový Python: Orca potřebuje PyGObject z balíčků distribuce.
-            orca = subprocess.Popen(["/usr/bin/python3", str(OBAL), str(log.cesta)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
-            time.sleep(2.0)
-            return _vypis(
-                _pruchod(base, scenar, log, args.storage_state, args.headers_file)
-            )
+            return behy.s_pojistkou(beh, args.orca)
         finally:
-            if args.log and (adresar / "orca.log").exists():
-                shutil.copyfile(adresar / "orca.log", args.log)
-            if orca is not None:
-                orca.terminate()
-                try:
-                    orca.wait(timeout=3)
-                except subprocess.TimeoutExpired:
-                    orca.kill()
             rec.zastavit()
             zvuk.odebrat_sink(sink)
             if server is not None:
