@@ -88,6 +88,12 @@ metadata:
         commands: ['kontrola_llms\.py']
         message: "spusť kontrolu llms.txt, llms-full.txt a robots.txt nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_llms.py)"
       - paths:
+          - "**/astro.config.*"
+          - "**/_config.yml"
+          - "**/patch-sitemap.*"
+        commands: ['kontrola_sitemapy\.py']
+        message: "spusť kontrolu <lastmod> v sitemapách nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_sitemapy.py)"
+      - paths:
           - {glob: "**/*.html", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.html.j2", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.astro", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
@@ -305,6 +311,19 @@ python3 -I skills/web-uprava/scripts/kontrola_llms.py dist
   NOT TESTED, dokud se nezkontroluje nasazený web.
 - Převod HTML na Markdown je jen v `html_markdown.py`; v projektu se
   nepíše znovu.
+
+**Sitemap a `<lastmod>`** (pravidla v `seo.md`, Procházení a indexace): po
+změně generování sitemapy (`astro.config.*`, `_config.yml`, postbuild
+skripty) nebo dat aktualizací (`updatedDate`, `modIso`, `dateModified`)
+spusť nad sestaveným webem
+
+```bash
+python3 -I skills/web-uprava/scripts/kontrola_sitemapy.py dist
+```
+
+- Hlídá platný W3C Datetime (offset je při uvedení času povinný), datum
+  ne v budoucnosti, hromadné časové razítko buildu/checkoutu, shodu
+  `<lastmod>` s `dateModified` v JSON-LD a konzistenci `<sitemapindex>`.
 
 **Texty pro lidi a pro AI** (pravidla v `zakladni-pravidla.md`, oddíl
 Jazyk, a `ai-citelnost.md`): po změně obsahu stránek, SSOT s texty
