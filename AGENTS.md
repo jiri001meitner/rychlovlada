@@ -125,6 +125,9 @@ Web **nepoužívá `node_modules` za běhu**:
   v `_includes/scripts.html` a `_includes/head.html` se **striktním SRI
   hashem**.
 - `package.json` slouží pouze jako záznam verzí.
+- **Vlastní skripty jsou v TypeScriptu** v `_ts/`; do `assets/*.js`
+  (ignorováno gitem) je překládá `scripts/typescript/sestav.sh` v CI
+  i ve `scripts/check.sh` (skill `typescript`).
 - Kompilace stylů vyžaduje **Dart Sass** (`sass-embedded` +
   `jekyll-sass-converter 3.x`). Deprecation warningy z Bootstrapu neumlčuj.
 

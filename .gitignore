@@ -8,3 +8,6 @@ seznam_api_key
 # Python
 __pycache__/
 *.py[co]
+
+# skripty webu, překlad z _ts/ (scripts/typescript/sestav.sh)
+assets/scripts.js

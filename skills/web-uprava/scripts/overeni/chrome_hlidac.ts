@@ -14,12 +14,12 @@ import path from 'node:path';
 
 const SETPRIV = '/usr/bin/setpriv';
 
-export function hlidanyChrome(chromePath, tmpDir) {
+export function hlidanyChrome(chromePath: string, tmpDir: string): { CHROME_PATH: string; TMPDIR: string } {
   if (!fs.existsSync(SETPRIV)) {
     throw new Error(`chybí ${SETPRIV} (balík util-linux): bez něj by Chromium mohlo přežít test`);
   }
   const obal = path.join(tmpDir, 'chrome-pdeathsig');
-  const citace = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+  const citace = (s: string): string => `'${s.replaceAll("'", "'\\''")}'`;
   fs.writeFileSync(obal, `#!/bin/sh\nexec ${SETPRIV} --pdeathsig KILL -- ${citace(chromePath)} "$@"\n`, { mode: 0o755 });
   const profily = path.join(tmpDir, 'profily');
   fs.mkdirSync(profily, { recursive: true });

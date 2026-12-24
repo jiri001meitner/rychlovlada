@@ -2,6 +2,7 @@
 # Kontrola projektu rychlovlada (skill zakladani-repozitare v linuxadm):
 #  - změněné soubory (s --all celý repozitář): shellcheck, ruff, pylint při .pylintrc
 #    a limit délky (scripts/agent_guard/guard_project_check.py, kopie z linuxadm),
+#  - překlad skriptů webu z TypeScriptu (_ts/ → assets/),
 #  - build webu Jekyllem do dočasného adresáře, llms-full.txt a kontrola llms.txt (jako CI).
 #
 #   scripts/check.sh          # změny proti HEAD
@@ -12,6 +13,7 @@ main() {
   local root
   root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
   python3 "${root}/scripts/agent_guard/guard_project_check.py" "${root}" "$@"
+  bash "${root}/scripts/typescript/sestav.sh" "${root}/_ts/tsconfig.json" "${root}/assets"
   local site
   site="$(mktemp -d)"
   local result=0

@@ -1,18 +1,17 @@
 // Sdílená validace HTML (html-validate) nad adresářem buildu nebo běžícími URL.
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
-import { loadHeaders, parseArgs } from './server.mjs';
+import { balikyZCache, loadHeaders, parseArgs, urlStranky } from './server.ts';
+import type { HtmlValidateModul, ZpravaHtml } from './typy.ts';
 
-const cacheDir = process.env.OVERENI_CACHE;
-const require = createRequire(path.join(cacheDir, 'package.json'));
-const { HtmlValidate } = require('html-validate');
+const { nacti } = balikyZCache();
+const { HtmlValidate } = nacti<HtmlValidateModul>('html-validate');
 
 const opts = parseArgs(process.argv.slice(2));
 const validator = new HtmlValidate({ extends: ['html-validate:recommended'] });
 let totalErrors = 0;
 
-function reportResult(label, report) {
+function reportResult(label: string, report: ZpravaHtml): void {
   const errs = report.results.flatMap((r) => r.messages.filter((m) => m.severity === 2));
   totalErrors += errs.length;
   console.log(`${errs.length ? 'FAIL' : 'PASS'}  ${label} (${errs.length} chyb)`);
@@ -21,7 +20,7 @@ function reportResult(label, report) {
   }
 }
 
-function collectHtml(dir, acc = []) {
+function collectHtml(dir: string, acc: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) collectHtml(full, acc);
@@ -34,7 +33,7 @@ if (/^https?:\/\//i.test(opts.target)) {
   const base = opts.target.replace(/\/+$/, '');
   const headers = loadHeaders(opts.headersFile);
   for (const route of opts.pages) {
-    const url = route.startsWith('http') ? route : `${base}${route.startsWith('/') ? route : `/${route}`}`;
+    const url = urlStranky(base, route);
     const res = await fetch(url, { headers });
     if (!res.ok) {
       totalErrors += 1;

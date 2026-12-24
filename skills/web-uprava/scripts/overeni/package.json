@@ -1,5 +1,6 @@
 {
   "private": true,
+  "type": "module",
   "description": "Sdílené nástroje pro web-overeni (Lighthouse, html-validate, axe-core); verze ověřuj skillem aktualni-verze",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

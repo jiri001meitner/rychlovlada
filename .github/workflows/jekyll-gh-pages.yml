@@ -44,6 +44,15 @@ jobs:
           gem install bundler
           bundle install
 
+      # Skripty webu: _ts/*.ts -> assets/*.js, s kontrolou typů
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: latest
+
+      - name: Build scripts (TypeScript)
+        run: scripts/typescript/sestav.sh _ts/tsconfig.json assets
+
       - name: Build Jekyll site
         run: bundle exec jekyll build -d ./_site
 

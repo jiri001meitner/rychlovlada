@@ -69,12 +69,16 @@ ______________________________________________________________________
 
 - Ruby (verze dle `.ruby-version`)
 - Bundler (`gem install bundler`)
+- Node.js 24 nebo novější (překlad skriptů)
 
 ### Spuštění lokálního serveru
 
 ```bash
 # Instalace závislostí
 bundle install
+
+# Skripty webu z TypeScriptu (_ts/ → assets/, po každé změně _ts/)
+scripts/typescript/sestav.sh _ts/tsconfig.json assets
 
 # Spuštění lokálního náhledového serveru
 bundle exec jekyll serve
@@ -85,6 +89,7 @@ Web bude dostupný na adrese: `http://localhost:4000/`.
 ### Produkční sestavení
 
 ```bash
+scripts/typescript/sestav.sh _ts/tsconfig.json assets
 bundle exec jekyll build
 ```
 

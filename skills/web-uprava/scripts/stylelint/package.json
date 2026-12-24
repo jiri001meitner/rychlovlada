@@ -1,5 +1,6 @@
 {
   "private": true,
+  "type": "module",
   "description": "Kontrola CSS podle standardů pro weby (skill web-uprava); verze ověřuj skillem aktualni-verze",
   "devDependencies": {
     "postcss-html": "2.0.1",

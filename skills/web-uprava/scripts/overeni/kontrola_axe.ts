@@ -1,12 +1,10 @@
 // Sdílená automatická kontrola přístupnosti (@axe-core/playwright, WCAG 2.2 AA).
-import { createRequire } from 'node:module';
-import path from 'node:path';
-import { loadHeaders, parseArgs, resolveChrome, withTarget } from './server.mjs';
+import { balikyZCache, loadHeaders, parseArgs, resolveChrome, urlStranky, withTarget } from './server.ts';
+import type { AxeModul, Playwright, VolbyKontextu } from './typy.ts';
 
-const cacheDir = process.env.OVERENI_CACHE;
-const require = createRequire(path.join(cacheDir, 'package.json'));
-const { chromium } = require('playwright');
-const AxeBuilder = require('@axe-core/playwright').default;
+const { nacti } = balikyZCache();
+const { chromium } = nacti<Playwright>('playwright');
+const AxeBuilder = nacti<AxeModul>('@axe-core/playwright').default;
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const opts = parseArgs(process.argv.slice(2));
@@ -19,12 +17,12 @@ await withTarget(opts.target, async (base) => {
   const browser = await chromium.launch({ executablePath: chromePath });
   try {
     for (const scheme of opts.schemes) {
-      const ctxOpts = { viewport: { width: 1440, height: 900 }, colorScheme: scheme };
+      const ctxOpts: VolbyKontextu = { viewport: { width: 1440, height: 900 }, colorScheme: scheme };
       if (Object.keys(headers).length) ctxOpts.extraHTTPHeaders = headers;
       if (opts.storageState) ctxOpts.storageState = opts.storageState;
       const ctx = await browser.newContext(ctxOpts);
       for (const route of opts.pages) {
-        const url = route.startsWith('http') ? route : `${base}${route.startsWith('/') ? route : `/${route}`}`;
+        const url = urlStranky(base, route);
         const page = await ctx.newPage();
         await page.goto(url, { waitUntil: 'networkidle' });
         await page.waitForTimeout(300);

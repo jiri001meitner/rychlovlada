@@ -209,7 +209,7 @@ bash skills/web-uprava/scripts/stylelint/spust_stylelint.sh \
 - Výjimka jen komentářem s důvodem podle standardu
   (`/* stylelint-disable-next-line unit-disallowed-list -- tloušťka čáry */`);
   komentář bez důvodu nebo zbytečný je chyba. Kontrolu neoslabuj
-  v projektu, chybné pravidlo oprav v `stylelint/standardy.mjs` v linuxadm.
+  v projektu, chybné pravidlo oprav v `stylelint/standardy.ts` v linuxadm.
 - Styly skládané ve skriptu (`style={`…`}`, `element.style`) kontrola
   nevidí; hodnoty tam patří do custom properties v CSS.
 - **V testech projektu** jako `npm run check:css` ve `verify`.

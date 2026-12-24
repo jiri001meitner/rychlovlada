@@ -1,0 +1,11 @@
+{
+  "extends": "../scripts/typescript/tsconfig.zaklad.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "target": "es2022",
+    "types": [],
+    "moduleDetection": "legacy"
+  },
+  "include": ["*.ts"]
+}

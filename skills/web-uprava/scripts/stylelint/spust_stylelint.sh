@@ -18,7 +18,7 @@ main() {
     cp "$here/package.json" "$dir/package.json"
     npm install --prefix "$dir" --no-audit --no-fund --silent
   fi
-  "$dir/node_modules/.bin/stylelint" --config "$here/standardy.mjs" \
+  "$dir/node_modules/.bin/stylelint" --config "$here/standardy.ts" \
     --config-basedir "$dir" --allow-empty-input "$@"
 }
 
