@@ -11,6 +11,7 @@ import pathlib
 import re
 import time
 import unicodedata
+from collections.abc import Callable
 
 # Za textem je hlas: Orca 50 ` {'established': …}` na jednom řádku, Orca 52
 # (main) bez mezery a hlas s jazykem rozepsaný na další řádky.
@@ -24,10 +25,12 @@ def norm(text: str) -> str:
 
 
 class LogOrcy:
-    """Ladicí log Orcy (`orca --debug-file`)."""
+    """Ladicí log Orcy (`orca --debug-file`). `over` se volá při čekání na řeč
+    a vyhodí výjimku, když Orca už neběží."""
 
-    def __init__(self, cesta: pathlib.Path) -> None:
+    def __init__(self, cesta: pathlib.Path, over: Callable[[], None] = lambda: None) -> None:
         self.cesta = cesta
+        self.over = over
 
     def delka(self) -> int:
         return self.cesta.stat().st_size if self.cesta.exists() else 0
@@ -51,6 +54,7 @@ class LogOrcy:
         konec = time.monotonic() + nejdele_s
         posledni, zmena = self.delka(), time.monotonic()
         while time.monotonic() < konec:
+            self.over()
             time.sleep(0.1)
             ted = self.delka()
             if ted != posledni:
@@ -64,6 +68,7 @@ class LogOrcy:
         až po pauze za předchozí řečí, delší než `ticho_s`); vrací řeč kroku."""
         konec = time.monotonic() + nejdele_s
         while time.monotonic() < konec and not all(obsahuje(t, self.vyslovene(od)) for t in texty):
+            self.over()
             time.sleep(0.1)
         return self.vyslovene(od)
 

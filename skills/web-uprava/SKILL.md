@@ -259,8 +259,13 @@ oblasti, hlášení formulářů, pořadí fokusu) spusť test se skutečnou
 bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
 ```
 
-- Běží v izolované relaci (vlastní D-Bus, AT-SPI a headless gnome-shell),
-  řeč jde do tichého sinku. Orcu, kterou uživatel používá, neovlivní.
+- Běží v izolované relaci (vlastní D-Bus, AT-SPI, adresář soketů a headless
+  gnome-shell), řeč jde do tichého sinku. Orcu, kterou uživatel používá,
+  neovlivní a testy z více projektů nebo jazyků smí běžet souběžně.
+- Orca mluví jazykem scénáře (`jazyk`), ne jazykem plochy. Vícejazyčné
+  rozhraní se testuje v každém jazyce.
+- Skončí-li Orca během testu, test hned selže s jejím kódem a výpisem
+  (`Orca skončila s kódem …`); opakování ho nenahradí, hledej příčinu.
 - Orca je z hlavní větve (`main`), sestavená do cache a aktualizovaná
   nejvýš jednou týdně, protože Orca z distribuce nese chyby, které main
   už opravil (Orca 50.3 občas neohlásí fokus v poli); systémovou spustí

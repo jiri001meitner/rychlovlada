@@ -12,6 +12,15 @@ trap 'kill "${pids[@]}" 2>/dev/null || true; rm -rf "$dir"' EXIT
 
 export XDG_CONFIG_HOME="$dir/config"
 mkdir -p "$XDG_CONFIG_HOME"
+# Vlastní adresář soketů: sběrnice AT-SPI má soket v $XDG_RUNTIME_DIR/at-spi,
+# ve společném by Orca četla i souběžný test a aplikace na ploše uživatele.
+# Zvuk zůstává na serveru uživatele (tichý sink, zvuk.py).
+export PULSE_SERVER="${PULSE_SERVER:-unix:$XDG_RUNTIME_DIR/pulse/native}"
+export PIPEWIRE_RUNTIME_DIR="${PIPEWIRE_RUNTIME_DIR:-$XDG_RUNTIME_DIR}"
+export XDG_RUNTIME_DIR="$dir/run"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+# Adresa sběrnice plochy zděděná z prostředí by oddělení obešla.
+unset AT_SPI_BUS_ADDRESS
 # Aktivace služeb přes systemd v izolované relaci selže, spouští se ručně.
 /usr/libexec/dconf-service >"$dir/dconf.log" 2>&1 &
 pids+=("$!")
@@ -26,6 +35,10 @@ sleep 0.5
 /usr/libexec/at-spi2-registryd >>"$dir/atspi.log" 2>&1 &
 pids+=("$!")
 sleep 0.5
+if ! compgen -G "$XDG_RUNTIME_DIR/at-spi/bus*" >/dev/null; then
+  echo "relace.sh: sběrnice AT-SPI nevznikla v adresáři relace, Orca by četla i cizí okna" >&2
+  exit 1
+fi
 
 gnome-shell --headless --no-x11 --wayland-display "$disp" \
   --virtual-monitor 1920x1080 >"$dir/shell.log" 2>&1 &

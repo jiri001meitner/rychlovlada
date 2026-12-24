@@ -19,6 +19,7 @@ from typing import Any
 
 from ctecka import orca_main
 from ctecka.orca_main import Orca
+from ctecka.orca_proces import OrcaSkoncila
 
 Vysledky = list[dict[str, Any]]
 
@@ -65,10 +66,18 @@ def vybrat(volba: str) -> tuple[Orca, Orca | None]:
         return orca_main.systemova(), None
 
 
+def _spustit(beh: Callable[[Orca], Vysledky], orca: Orca) -> Vysledky:
+    """Průchod; Orca, která skončila, je jeden neúspěšný výsledek s důvodem."""
+    try:
+        return beh(orca)
+    except OrcaSkoncila as chyba:
+        return [{"popis": "běh Orcy", "ocekavano": [], "rec": [], "chyby": [str(chyba)]}]
+
+
 def s_pojistkou(beh: Callable[[Orca], Vysledky], volba: str) -> int:
     """Spustí test s vybranou Orcou, při selhání zopakuje s poslední dobrou."""
     orca, zaloha = vybrat(volba)
-    vysledky = beh(orca)
+    vysledky = _spustit(beh, orca)
     if kod(vysledky) == 0 or zaloha is None:
         hotovo = vypsat(vysledky, orca)
         if hotovo == 0:
@@ -76,7 +85,7 @@ def s_pojistkou(beh: Callable[[Orca], Vysledky], volba: str) -> int:
         return hotovo
     print(f"VAROVÁNÍ: s {orca.popis} test selhal ({_neuspesne(vysledky)}); "
           f"opakuji s posledním dobrým commitem ({zaloha.popis})")
-    hotovo = vypsat(beh(zaloha), zaloha)
+    hotovo = vypsat(_spustit(beh, zaloha), zaloha)
     if hotovo == 0:
         print(f"VAROVÁNÍ: chybu přinesla Orca main mezi {zaloha.commit} a {orca.commit}, "
               "ne web; https://gitlab.gnome.org/GNOME/orca/-/compare/"

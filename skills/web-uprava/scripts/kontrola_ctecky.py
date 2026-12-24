@@ -30,12 +30,12 @@ from typing import Any
 
 from ctecka import behy, zvuk
 from ctecka.orca_main import Orca
+from ctecka.orca_proces import ProcesOrcy, jazyk_prostredi
 from ctecka.pruchod import projit
 from ctecka.rec import LogOrcy
 
 RELACE = pathlib.Path(__file__).resolve().parent / "ctecka" / "relace.sh"
 DBUS = pathlib.Path(__file__).resolve().parent / "ctecka" / "dbus-relace.conf"
-OBAL = pathlib.Path(__file__).resolve().parent / "ctecka" / "orca_obal.py"
 
 
 def _server(cil: str) -> tuple[str, http.server.ThreadingHTTPServer | None]:
@@ -91,20 +91,6 @@ def _pruchod(
             prohlizec.close()
 
 
-def _spustit_orcu(orca: Orca, log: LogOrcy, env: dict[str, str]) -> subprocess.Popen[bytes]:
-    # Systémový Python: Orca potřebuje PyGObject z balíčků distribuce.
-    prikaz = ["/usr/bin/python3", str(OBAL), str(log.cesta), str(orca.program)]
-    return subprocess.Popen(prikaz, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env={**env, **orca.prostredi()})
-
-
-def _zastavit(orca: subprocess.Popen[bytes]) -> None:
-    orca.terminate()
-    try:
-        orca.wait(timeout=3)
-    except subprocess.TimeoutExpired:
-        orca.kill()
-
-
 def main() -> int:
     if os.environ.get("CTECKA_RELACE") != "1":
         relace = ["dbus-run-session", f"--config-file={DBUS}", "--", str(RELACE), sys.executable]
@@ -128,21 +114,21 @@ def main() -> int:
         rec = zvuk.RecovyServer(adresar)
 
         def beh(orca: Orca) -> list[dict[str, Any]]:
-            log = LogOrcy(adresar / f"orca-{orca.commit or 'system'}.log")
-            proces = _spustit_orcu(orca, log, env)
+            cesta = adresar / f"orca-{orca.commit or 'system'}.log"
+            proces = ProcesOrcy(orca, cesta, env)
+            log = LogOrcy(cesta, proces.over)
             try:
                 time.sleep(2.0)
                 return _pruchod(base, scenar, log, args.storage_state, args.headers_file)
             finally:
-                _zastavit(proces)
+                proces.zastavit()
                 if args.log and log.cesta.exists():
                     shutil.copyfile(log.cesta, args.log)
 
         try:
             rec.spustit()
-            env = {**os.environ, **rec.prostredi(), "GNOME_ACCESSIBILITY": "1"}
-            if "jazyk" in scenar:
-                env["LANG"] = env["LC_ALL"] = scenar["jazyk"]
+            env = {**os.environ, **rec.prostredi(), "GNOME_ACCESSIBILITY": "1",
+                   **jazyk_prostredi(scenar.get("jazyk"))}
             return behy.s_pojistkou(beh, args.orca)
         finally:
             rec.zastavit()
