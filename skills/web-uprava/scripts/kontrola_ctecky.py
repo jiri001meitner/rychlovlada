@@ -8,7 +8,8 @@ Běží v izolované relaci (`ctecka/relace.sh`: vlastní D-Bus, AT-SPI, dconf
 a headless gnome-shell), takže prohlížeč má fokus, Orca nečte terminál
 a nastavení se nezapíše uživateli. Řeč jde do tichého sinku. Scénář projektu
 (JSON) říká, kam jít a co stisknout; co má Orca říct, se bere ze stránky
-(`ctecka/pruchod.py`). PASS jen tehdy, když v každém kroku Orca vyslovila
+(`ctecka/pruchod.py`). Orca i prohlížeč mluví jazykem stránky (`lang`,
+`ctecka/jazyk.py`). PASS jen tehdy, když v každém kroku Orca vyslovila
 celý očekávaný text. Znalost: ~/weby/knowledge/ctecka-obrazovky-orca.md.
 """
 
@@ -20,7 +21,6 @@ import http.server
 import json
 import os
 import pathlib
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -28,10 +28,10 @@ import threading
 import time
 from typing import Any
 
-from ctecka import behy, zvuk
+from ctecka import behy, jazyk, zvuk
 from ctecka.orca_main import Orca
-from ctecka.orca_proces import ProcesOrcy, jazyk_prostredi
-from ctecka.pruchod import projit
+from ctecka.orca_proces import ProcesOrcy
+from ctecka.prohlizec import jazyky_stranek, kontext_volby, pruchod
 from ctecka.rec import LogOrcy
 
 RELACE = pathlib.Path(__file__).resolve().parent / "ctecka" / "relace.sh"
@@ -49,46 +49,13 @@ def _server(cil: str) -> tuple[str, http.server.ThreadingHTTPServer | None]:
     return f"http://127.0.0.1:{server.server_address[1]}", server
 
 
-def _kontext_volby(
-    sirka: int,
-    vyska: int,
-    storage_state: str | None = None,
-    headers_file: str | None = None,
-) -> dict[str, Any]:
-    """Volby pro Playwright new_context včetně volitelného přihlášení."""
-    volby: dict[str, Any] = {"viewport": {"width": sirka, "height": vyska}}
-    if storage_state:
-        volby["storage_state"] = storage_state
-    if headers_file:
-        volby["extra_http_headers"] = json.loads(
-            pathlib.Path(headers_file).read_text(encoding="utf-8")
-        )
-    return volby
-
-
-def _pruchod(
-    base: str,
-    scenar: dict[str, Any],
-    log: LogOrcy,
-    storage_state: str | None = None,
-    headers_file: str | None = None,
-) -> list[dict[str, Any]]:
-    sirka, vyska = scenar.get("okno", [1280, 800])
-    volby = _kontext_volby(sirka, vyska, storage_state, headers_file)
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as p:
-        prohlizec = p.chromium.launch(
-            headless=False,
-            args=["--ozone-platform=wayland", "--force-renderer-accessibility"],
-        )
-        page = prohlizec.new_context(**volby).new_page()
-        cdp = page.context.new_cdp_session(page)
-        cdp.send("Accessibility.enable")
-        try:
-            return projit(page, cdp, log, base, scenar)
-        finally:
-            prohlizec.close()
+def _vady_jazyka(stranky: list[dict[str, Any]], jazyky: list[str], ocekavany: str | None) -> list[dict[str, Any]]:
+    """Neúspěšný výsledek za každou stránku bez `lang` nebo v jiném jazyce."""
+    vady = []
+    for stranka, lang in zip(stranky, jazyky, strict=True):
+        if chyba := jazyk.chyba_jazyka(lang, stranka.get("jazyk", ocekavany)):
+            vady.append({"popis": f"{stranka['adresa']}: jazyk stránky", "ocekavano": [], "rec": [], "chyby": [chyba]})
+    return vady
 
 
 def main() -> int:
@@ -113,22 +80,36 @@ def main() -> int:
         sink = zvuk.nacist_tichy_sink()
         rec = zvuk.RecovyServer(adresar)
 
-        def beh(orca: Orca) -> list[dict[str, Any]]:
-            cesta = adresar / f"orca-{orca.commit or 'system'}.log"
-            proces = ProcesOrcy(orca, cesta, env)
-            log = LogOrcy(cesta, proces.over)
+        stranky = scenar["stranky"]
+        volby = kontext_volby(*scenar.get("okno", [1280, 800]), args.storage_state, args.headers_file)
+
+        def skupina(orca: Orca, lang: str, cast: list[dict[str, Any]], cesta: pathlib.Path) -> list[dict[str, Any]]:
+            env_jazyka = {**env, **jazyk.prostredi(lang)}
+            proces = ProcesOrcy(orca, cesta, env_jazyka)
             try:
                 time.sleep(2.0)
-                return _pruchod(base, scenar, log, args.storage_state, args.headers_file)
+                return pruchod(base, cast, LogOrcy(cesta, proces.over), volby, env_jazyka)
             finally:
                 proces.zastavit()
-                if args.log and log.cesta.exists():
-                    shutil.copyfile(log.cesta, args.log)
+                if args.log and cesta.exists():
+                    with open(args.log, "ab") as vystup:
+                        vystup.write(cesta.read_bytes())
+
+        def beh(orca: Orca) -> list[dict[str, Any]]:
+            if args.log:
+                pathlib.Path(args.log).write_bytes(b"")
+            vysledky: list[dict[str, Any]] = []
+            for poradi, (lang, cast) in enumerate(jazyk.skupiny(stranky, jazyky)):
+                cesta = adresar / f"orca-{orca.commit or 'system'}-{poradi}.log"
+                vysledky += skupina(orca, lang, cast, cesta)
+            return vysledky
 
         try:
             rec.spustit()
-            env = {**os.environ, **rec.prostredi(), "GNOME_ACCESSIBILITY": "1",
-                   **jazyk_prostredi(scenar.get("jazyk"))}
+            env = {**os.environ, **rec.prostredi(), "GNOME_ACCESSIBILITY": "1"}
+            jazyky = jazyky_stranek(base, stranky, volby, env)
+            if vady := _vady_jazyka(stranky, jazyky, scenar.get("jazyk")):
+                return behy.vypsat_vady(vady)
             return behy.s_pojistkou(beh, args.orca)
         finally:
             rec.zastavit()

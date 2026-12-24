@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -49,6 +50,24 @@ class OdebraniSinku(unittest.TestCase):
         with mock.patch.object(zvuk.subprocess, "run", side_effect=bez_sinku) as run:
             zvuk.odebrat_sink("7")
         self.assertEqual(_zmeny(run), [["/usr/bin/pactl", "unload-module", "7"]])
+
+
+class Zastaveni(unittest.TestCase):
+    def test_uvazly_server_se_ukonci(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="ctecka-") as tmp:
+            adresar = pathlib.Path(tmp)
+            server = zvuk.RecovyServer(adresar)
+            uvazly = subprocess.Popen(
+                [sys.executable, "-c",
+                 "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print(flush=True); time.sleep(60)",
+                 f"{adresar}/spd"], stdout=subprocess.PIPE)
+            assert uvazly.stdout is not None
+            uvazly.stdout.readline()
+            server.pid.write_text(str(uvazly.pid), encoding="utf-8")
+            with mock.patch.object(zvuk.time, "monotonic", side_effect=[0.0, 1.0, 9.0]):
+                server.zastavit()
+            self.assertEqual(uvazly.wait(timeout=5), -9)
+            uvazly.stdout.close()
 
 
 if __name__ == "__main__":

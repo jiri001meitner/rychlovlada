@@ -1,4 +1,4 @@
-"""Proces Orcy: běh vedle jiné Orcy, konec během testu, jazyk (ctecka/orca_obal, orca_proces)."""
+"""Proces Orcy: běh vedle jiné Orcy, konec během testu (ctecka/orca_obal, orca_proces)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from ctecka import behy, orca_main, orca_proces
+from ctecka import behy, orca_main
 from ctecka.orca_main import Orca
 from ctecka.orca_proces import OrcaSkoncila, ProcesOrcy
 from ctecka.rec import LogOrcy
@@ -55,7 +55,7 @@ class Zaklad(unittest.TestCase):
 
 class Obal(Zaklad):
     def test_jina_orca_nevadi_a_proces_se_nejmenuje_orca(self) -> None:
-        proces = self.proces(PROGRAM, orca_proces.jazyk_prostredi("en_US.UTF-8"))
+        proces = self.proces(PROGRAM, {"LANGUAGE": "en_US"})
         self.assertEqual(proces.proces.wait(timeout=10), 0, proces.vypis.read_text())
         comm, jazyk = (self.tmp / "o.log").read_text().splitlines()
         self.assertNotEqual(comm, "orca")
@@ -98,15 +98,6 @@ class Konec(Zaklad):
         with contextlib.redirect_stdout(vystup), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(behy.s_pojistkou(beh, "system"), 1)
         self.assertIn("důvod", vystup.getvalue())
-
-
-class Jazyk(unittest.TestCase):
-    def test_language_ma_jazyk_scenare(self) -> None:
-        self.assertEqual(orca_proces.jazyk_prostredi("cs_CZ.UTF-8"),
-                         {"LANG": "cs_CZ.UTF-8", "LC_ALL": "cs_CZ.UTF-8", "LANGUAGE": "cs_CZ"})
-
-    def test_bez_jazyka_beze_zmeny(self) -> None:
-        self.assertEqual(orca_proces.jazyk_prostredi(None), {})
 
 
 if __name__ == "__main__":

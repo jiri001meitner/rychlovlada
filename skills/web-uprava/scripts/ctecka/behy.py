@@ -50,6 +50,16 @@ def vypsat(vysledky: Vysledky, orca: Orca) -> int:
     return kod(vysledky)
 
 
+def vypsat_vady(vady: Vysledky) -> int:
+    """Vady stránek, se kterými průchod se čtečkou nemá smysl spustit."""
+    for vada in vady:
+        print(f"FAIL  {vada['popis']}")
+        for chyba in vada["chyby"]:
+            print(f"      ! {chyba}")
+    print(f"RESULT: FAIL ({len(vady)} stránek se špatným jazykem, čtečka se nespustila)")
+    return 1
+
+
 def _neuspesne(vysledky: Vysledky) -> str:
     kroky = [v["popis"] for v in vysledky if v["chyby"]]
     return "; ".join(kroky) or "Orca nevyslovila nic"

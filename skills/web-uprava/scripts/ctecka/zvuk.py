@@ -71,7 +71,8 @@ class RecovyServer:
         (conf / "clients").mkdir(parents=True)
         shutil.copytree("/etc/speech-dispatcher/modules", conf / "modules")
         (conf / "speechd.conf").write_text(
-            f'LogLevel 3\nLogDir "{self.adresar}"\nAudioOutputMethod "pulse"\n'
+            # Timeout 0: jinak se server bez klienta po 5 s vypne, než Orca naběhne.
+            f'LogLevel 3\nTimeout 0\nLogDir "{self.adresar}"\nAudioOutputMethod "pulse"\n'
             f'AudioPulseDevice "{SINK}"\nDefaultModule "espeak-ng"\n'
             'AddModule "espeak-ng" "sd_espeak-ng" "espeak-ng.conf"\n',
             encoding="utf-8",
@@ -91,7 +92,9 @@ class RecovyServer:
         time.sleep(0.5)
 
     def zastavit(self) -> None:
-        """Ukončí server i jeho moduly řeči a počká na ně (nejvýš 5 s)."""
+        """Ukončí server i jeho moduly řeči a počká na ně (nejvýš 5 s).
+        Server při ukončování občas uvázne; co po čekání zbylo, se ukončí
+        natvrdo. Procesy pozná podle adresáře běhu v příkazové řádce."""
         if not self.pid.exists():
             return
         pid = self.pid.read_text().strip()
@@ -100,3 +103,4 @@ class RecovyServer:
         konec = time.monotonic() + 5.0
         while _bezi(pid) and time.monotonic() < konec:
             time.sleep(0.1)
+        subprocess.run(["/usr/bin/pkill", "-KILL", "-f", f"{self.adresar}/spd"], check=False)

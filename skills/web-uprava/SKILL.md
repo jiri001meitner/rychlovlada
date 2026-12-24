@@ -262,8 +262,13 @@ bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
 - Běží v izolované relaci (vlastní D-Bus, AT-SPI, adresář soketů a headless
   gnome-shell), řeč jde do tichého sinku. Orcu, kterou uživatel používá,
   neovlivní a testy z více projektů nebo jazyků smí běžet souběžně.
-- Orca mluví jazykem scénáře (`jazyk`), ne jazykem plochy. Vícejazyčné
+- Jazyk určuje `lang` stránky (`en` anglicky, `cs` česky, …): platí pro
+  hlášky Orcy i prohlížeč, ne jazyk plochy. Stránky v různých jazycích smí
+  být v jednom scénáři, každý jazyk dostane vlastní Orcu. Vícejazyčné
   rozhraní se testuje v každém jazyce.
+- Text každého prvku musí zaznít hlasem v jazyce jeho nejbližšího `lang`.
+  Shodu `lang` se skutečným jazykem textu ověří jen nepovinné `jazyk`
+  (u scénáře nebo stránky): stránka s jiným `lang` hned selže.
 - Skončí-li Orca během testu, test hned selže s jejím kódem a výpisem
   (`Orca skončila s kódem …`); opakování ho nenahradí, hledej příčinu.
 - Orca je z hlavní větve (`main`), sestavená do cache a aktualizovaná
@@ -274,14 +279,15 @@ bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
   Řádek `VAROVÁNÍ` ve výsledku ohlas uživateli. Postup a balíky pro
   sestavení: `knowledge/weby/ctecka-obrazovky-orca.md`, oddíl Orca z main.
 - Scénář je JSON projektu (vzor `e2e/ctecka.json` v kovarstvikucera):
-  `jazyk`, `okno` a stránky (`adresa`, volitelně `cekej` a `odpovedi`:
+  nepovinně `jazyk` a `okno`, dále stránky (`adresa`, volitelně `cekej`
+  a `odpovedi`:
   podstrčené odpovědi API, aby průchod formulářem nic neodeslal) s kroky.
   Akce kroku: `klavesa`, `fokus` (selektor), `klik` (selektor) nebo
   `psat` (text do pole s fokusem). Co má Orca říct, se bere ze stránky;
   `ocekavej` je položka nebo seznam: `"fokus"` (výchozí) je přístupné
   jméno prvku s fokusem podle prohlížeče, `"<selektor>"` text hlášení,
   chyby pole nebo živé oblasti, `{"rec": "<text>"}` doslovná řeč Orcy
-  v jazyce scénáře (změna stavu prvku, který fokus drží, např.
+  v jazyce stránky (změna stavu prvku, který fokus drží, např.
   `"rozbaleno"` po otevření nabídky: Orca jméno znovu neříká),
   `"nic"` jen přechod bez kontroly.
   `"viditelny": "<selektor>"` navíc viditelný text, který musí být ve

@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from ctecka.rec import LogOrcy, norm, obsahuje
-from kontrola_ctecky import _kontext_volby
+from ctecka.prohlizec import kontext_volby
 
 RADKY = [
     "00:20:14.792738 - SPEECH OUTPUT: 'Další' {'established': False}",
@@ -124,14 +124,14 @@ class Log(unittest.TestCase):
 
 class KontextVolby(unittest.TestCase):
     def test_vychozi_bez_prihlaseni(self) -> None:
-        self.assertEqual(_kontext_volby(1280, 800), {"viewport": {"width": 1280, "height": 800}})
+        self.assertEqual(kontext_volby(1280, 800), {"viewport": {"width": 1280, "height": 800}})
 
     def test_storage_state_a_hlavicky(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             hdr = pathlib.Path(tmp) / "headers.json"
             hdr.write_text(json.dumps({"Authorization": "Basic dGVzdA=="}), encoding="utf-8")
             stav = str(pathlib.Path(tmp) / "state.json")
-            volby = _kontext_volby(1440, 900, storage_state=stav, headers_file=str(hdr))
+            volby = kontext_volby(1440, 900, storage_state=stav, headers_file=str(hdr))
         self.assertEqual(volby["viewport"], {"width": 1440, "height": 900})
         self.assertEqual(volby["storage_state"], stav)
         self.assertEqual(volby["extra_http_headers"], {"Authorization": "Basic dGVzdA=="})

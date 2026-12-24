@@ -1,4 +1,4 @@
-"""Proces Orcy během testu: jazyk, start, hlídání, že běží, a ukončení.
+"""Proces Orcy během testu: start, hlídání, že běží, a ukončení.
 
 Když Orca skončí uprostřed testu, žádný další krok nemůže projít. Test proto
 hned skončí s její chybovou hláškou, místo aby u každého kroku čekal na řeč.
@@ -16,14 +16,6 @@ OBAL = pathlib.Path(__file__).resolve().parent / "orca_obal.py"
 
 class OrcaSkoncila(RuntimeError):
     """Orca během testu skončila; zpráva nese kód a konec jejího výpisu."""
-
-
-def jazyk_prostredi(jazyk: str | None) -> dict[str, str]:
-    """Proměnné jazyka scénáře. `LANGUAGE` má v gettextu přednost před
-    `LC_ALL`, bez něj by Orca mluvila jazykem plochy uživatele."""
-    if not jazyk:
-        return {}
-    return {"LANG": jazyk, "LC_ALL": jazyk, "LANGUAGE": jazyk.split(".", 1)[0]}
 
 
 class ProcesOrcy:

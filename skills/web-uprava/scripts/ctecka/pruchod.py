@@ -9,11 +9,12 @@ položka nebo seznam:
   ve jméně (SC 2.5.3) a Orca musí jméno vyslovit celé.
 - `"<selektor>"`: text prvku (živá oblast, hlášení, chyba pole); Orca ho
   musí vyslovit celý (SC 4.1.3).
-- `{"rec": "<text>"}`: doslovná řeč Orcy v jazyce scénáře, typicky změna
+- `{"rec": "<text>"}`: doslovná řeč Orcy v jazyce stránky, typicky změna
   stavu po aktivaci prvku s fokusem (`"rozbaleno"`, SC 4.1.2); Orca po ní
   jméno znovu neříká.
 - `"nic"`: jen přechod (Tab na další prvek), nic se nekontroluje.
 
+Text prvku musí navíc zaznít hlasem v jeho jazyce (nejbližší `lang`).
 `"viditelny": "<selektor>"` navíc: viditelný text toho prvku (titulek
 dialogu) musí být v přístupném jméně i v řeči. `"cekej": "<selektor>"`
 počká, až se prvek zobrazí (výsledek odeslání formuláře). Stránka může mít
@@ -26,10 +27,11 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ctecka.rec import LogOrcy, norm, obsahuje
+from ctecka.rec import LogOrcy, chyba_hlasu, norm, obsahuje
 
 OVLADACI = {"button", "link", "menuitem", "tab", "checkbox", "radio", "switch", "option"}
 _TEXT_JS = "el => (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim()"
+_JAZYK_JS = "el => el.closest('[lang]')?.lang || ''"
 
 
 def _jmeno_fokusu(cdp: Any) -> tuple[str, str]:
@@ -96,6 +98,18 @@ def _ocekavane(page: Any, cdp: Any, krok: dict[str, Any]) -> tuple[list[str], li
     return texty, chyby
 
 
+def _jazyky(page: Any, krok: dict[str, Any]) -> set[str]:
+    """Jazyky (`lang`) prvků, jejichž text má v kroku zaznít; bez doslovné řeči Orcy."""
+    cile = krok.get("ocekavej", "fokus")
+    jazyky = set()
+    for cil in cile if isinstance(cile, list) else [cile]:
+        if cil == "fokus":
+            jazyky.add(page.evaluate(f"({_JAZYK_JS})(document.activeElement)"))
+        elif isinstance(cil, str) and cil != "nic":
+            jazyky.add(page.locator(cil).first.evaluate(_JAZYK_JS))
+    return jazyky
+
+
 def _podstrcit(page: Any, odpovedi: list[dict[str, Any]]) -> None:
     """Odpovědi API ze scénáře; požadavek na server nikdy neodejde."""
     for odp in odpovedi:
@@ -124,11 +138,11 @@ def _pockej(page: Any, krok: dict[str, Any]) -> list[str]:
 
 
 def projit(
-    page: Any, cdp: Any, log: LogOrcy, base: str, scenar: dict[str, Any]
+    page: Any, cdp: Any, log: LogOrcy, base: str, stranky: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Projde všechny stránky scénáře; vrací výsledek každého kroku."""
+    """Projde stránky scénáře (všechny v jednom jazyce); vrací výsledek každého kroku."""
     vysledky: list[dict[str, Any]] = []
-    for stranka in scenar["stranky"]:
+    for stranka in stranky:
         page.unroute_all()
         _podstrcit(page, stranka.get("odpovedi", []))
         page.goto(base + stranka["adresa"])
@@ -146,6 +160,10 @@ def projit(
                 rec = log.pockej_na_texty(od, texty)
             chyby = chyby_cekani + chyby
             chyby += [f"Orca nevyslovila {t!r}" for t in texty if not obsahuje(t, rec)]
+            jazyky = _jazyky(page, krok)
+            if jazyky and not chyby:
+                hlasy = log.hlasy(od)
+                chyby += [c for t in texty if (c := chyba_hlasu(t, jazyky, hlasy))]
             vysledky.append(
                 {
                     "popis": f"{stranka['adresa']}: {krok.get('popis', '')}",

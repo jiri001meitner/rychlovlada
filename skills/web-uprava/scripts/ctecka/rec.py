@@ -13,9 +13,14 @@ import time
 import unicodedata
 from collections.abc import Callable
 
+from ctecka.jazyk import primarni
+
 # Za textem je hlas: Orca 50 ` {'established': …}` na jednom řádku, Orca 52
 # (main) bez mezery a hlas s jazykem rozepsaný na další řádky.
 _RADEK = re.compile(r"SPEECH OUTPUT: '(.*)' ?(?:\{.*)?$")
+
+# Hlas, kterým promluvu dostal speech-dispatcher (následuje za ní).
+_HLAS = re.compile(r"^\s*SD rate .*, language (\S+)$")
 
 
 def norm(text: str) -> str:
@@ -49,6 +54,22 @@ class LogOrcy:
                 texty.append(shoda.group(1))
         return texty
 
+    def hlasy(self, od: int = 0) -> list[tuple[str, str]]:
+        """Promluvy od bajtu `od` s jazykem hlasu, kterým zazněly."""
+        if not self.cesta.exists():
+            return []
+        with self.cesta.open("rb") as soubor:
+            soubor.seek(od)
+            data = soubor.read().decode("utf-8", errors="replace")
+        hlasy: list[tuple[str, str]] = []
+        text = ""
+        for radek in data.splitlines():
+            if shoda := _RADEK.search(radek):
+                text = shoda.group(1)
+            elif (shoda := _HLAS.match(radek)) and text:
+                hlasy.append((text, shoda.group(1)))
+        return hlasy
+
     def pockej_na_ticho(self, od: int, ticho_s: float = 1.2, nejdele_s: float = 8.0) -> list[str]:
         """Počká, až Orca po akci domluví (log se `ticho_s` nemění); vrací řeč kroku."""
         konec = time.monotonic() + nejdele_s
@@ -76,3 +97,14 @@ class LogOrcy:
 def obsahuje(ocekavane: str, rec: list[str]) -> bool:
     """Vyslovila Orca v kroku celý očekávaný text celými slovy (i v navazujících promluvách)?"""
     return bool(norm(ocekavane)) and f" {norm(ocekavane)} " in f" {norm(' '.join(rec))} "
+
+
+def chyba_hlasu(text: str, jazyky: set[str], hlasy: list[tuple[str, str]]) -> str | None:
+    """Zazněl text prvku hlasem v jazyce prvků kroku (`lang`, SC 3.1.1 a 3.1.2)?"""
+    jeho = [(t, h) for t, h in hlasy if obsahuje(t, [text]) or obsahuje(text, [t])]
+    if not jeho:
+        return f"z logu Orcy nejde zjistit, jakým hlasem zaznělo {text!r}"
+    jine = [(t, h) for t, h in jeho if primarni(h) not in {primarni(j) for j in jazyky}]
+    if jine:
+        return f"{jine[0][0]!r} zaznělo hlasem {jine[0][1]!r}, prvek je v jazyce {', '.join(sorted(jazyky))}"
+    return None
