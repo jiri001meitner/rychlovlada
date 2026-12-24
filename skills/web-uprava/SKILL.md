@@ -193,7 +193,7 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
 - **Aplikace s přihlášením** (bez sestaveného webu): místo adresáře předej
   adresu běžící aplikace a přihlášenou relaci `--storage-state <soubor>`
   (Playwright `storageState` z e2e testu projektu, soubor 0600, po testu smazat;
-  vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.cjs`).
+  vzor `~/docker/vouchers/skills/verify-admin-ui/examples/pisma-e2e.ts`).
 
 **Jednotky a zápis CSS** (pravidla v `architektura-a-vykon.md`, oddíl
 Jednotky a typografie): po změně CSS nebo stylů v šablonách spusť
