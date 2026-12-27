@@ -45,8 +45,8 @@ metadata:
           - {glob: "**/*.svelte", contains: "font-family|@font-face"}
           - {glob: "**/*.jsx", contains: "font-family|@font-face"}
           - {glob: "**/*.tsx", contains: "font-family|@font-face"}
-        commands: ['kontrola_pisem\.py', '\bpisma\.py\b']
-        message: "spusť kontrolu písem v obou variantách (skill web-uprava, oddíl 4: kontrola_pisem.py, u vpn-manageru pisma.py)"
+        commands: ['kontrola_pisem\.py', 'spust_kontroly\.sh', 'check:pisma', '\bpisma\.py\b']
+        message: "spusť kontrolu písem v obou variantách (skill web-uprava, oddíl 4: kontrola_pisem.py, npm run check:pisma, u vpn-manageru pisma.py)"
       - paths:
           - {glob: "**/*.html", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
           - {glob: "**/*.html.j2", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
@@ -58,8 +58,8 @@ metadata:
           - {glob: "**/*.vue", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
           - {glob: "**/*.svelte", contains: "<(script|link|iframe|img|source|video|audio|embed|object)\\b[^>]*\\b(src|href)\\s*=\\s*[\"']?(https?:)?//"}
           - {glob: "**/*.css", contains: "@import\\s+(url\\()?[\"']?(https?:)?//"}
-        commands: ['kontrola_puvodu\.py', '\bpuvod\.py\b']
-        message: "spusť kontrolu původu zdrojů (skill web-uprava, oddíl 4: kontrola_puvodu.py, u vpn-manageru puvod.py)"
+        commands: ['kontrola_puvodu\.py', 'spust_kontroly\.sh', 'check:pisma', '\bpuvod\.py\b']
+        message: "spusť kontrolu původu zdrojů (skill web-uprava, oddíl 4: kontrola_puvodu.py, npm run check:pisma, u vpn-manageru puvod.py)"
       - paths:
           - "**/*.css"
           - "**/*.scss"
@@ -85,14 +85,21 @@ metadata:
           - "**/robots.txt.ts"
           - "**/robots.txt"
           - "**/scripts/postbuild.*"
-        commands: ['kontrola_llms\.py']
-        message: "spusť kontrolu llms.txt, llms-full.txt a robots.txt nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_llms.py)"
+        commands: ['kontrola_llms\.py', 'check:llms']
+        message: "spusť kontrolu llms.txt, llms-full.txt a robots.txt nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_llms.py, npm run check:llms)"
       - paths:
           - "**/astro.config.*"
           - "**/_config.yml"
           - "**/patch-sitemap.*"
         commands: ['kontrola_sitemapy\.py']
         message: "spusť kontrolu <lastmod> v sitemapách nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_sitemapy.py)"
+      - paths:
+          - "**/postbuild.*"
+          - "**/build-images.*"
+          - {glob: "**/*.astro", contains: "<img\\b|<picture\\b|<ResponsivePicture\\b"}
+          - {glob: "**/*.html", contains: "<img\\b|<picture\\b"}
+        commands: ['kontrola_medii\.py', 'check:medii']
+        message: "spusť kontrolu srcset/sizes, AVIF/WebP a předkomprese .zst/.br/.gz nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_medii.py)"
       - paths:
           - {glob: "**/*.html", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.html.j2", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
@@ -335,6 +342,23 @@ python3 -I skills/web-uprava/scripts/kontrola_sitemapy.py dist
 - Hlídá platný W3C Datetime (offset je při uvedení času povinný), datum
   ne v budoucnosti, hromadné časové razítko buildu/checkoutu, shodu
   `<lastmod>` s `dateModified` v JSON-LD a konzistenci `<sitemapindex>`.
+
+**Obrázky (`srcset`/`sizes`, AVIF/WebP) a předkomprese** (pravidla
+v `architektura-a-vykon.md` a `zakladni-pravidla.md`): po změně obrázků,
+šablon s `<img>`/`<picture>` nebo `postbuild` skriptů spusť nad sestaveným
+webem
+
+```bash
+python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
+```
+
+- Hlídá, že každý rastrový `<img>` (mimo `.svg` a `data:`) má `srcset`
+  a `sizes` (přímo nebo v `<picture>`), moderní formát AVIF nebo WebP
+  a že každý komprimovatelný statický soubor (`html`, `css`, `js`, `svg`,
+  `json`, `xml`, `txt`, `webmanifest`, `map`, `ttf`/`otf`/`eot`) má vedle
+  sebe varianty `.zst`, `.br` i `.gz` (přeskakuje už komprimované formáty
+  jako `woff2`, `avif`, `webp` a soubory, které komprese nezmenší).
+- Volby: `--jen-obrazky`, `--jen-komprese`.
 
 **Texty pro lidi a pro AI** (pravidla v `zakladni-pravidla.md`, oddíl
 Jazyk, a `ai-citelnost.md`): po změně obsahu stránek, SSOT s texty
