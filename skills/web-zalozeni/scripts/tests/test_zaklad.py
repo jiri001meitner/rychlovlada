@@ -54,7 +54,8 @@ class TestZaklad(unittest.TestCase):
         """Jedna chybějící věc = jeden popsaný nález."""
         for zmeny, hlaska in (
             ({"brand/brand-guidelines.md": None}, "chybí brand"),
-            ({"AGENTS.md": "- Analytika: NONE\n"}, "web se neměří"),
+            ({"AGENTS.md": "- Analytika: NONE\n", "dist/a.js": ""}, "web se neměří"),
+            ({"AGENTS.md": "- Analytika: UNKNOWN\n"}, "web se měří, ale fakt"),
             ({"AGENTS.md": "# nic\n"}, "neuvádí fakt"),
             ({"package.json": "{}"}, "check:zaklad"),
             ({"scripts/vydat.sh": "# gh workflow run oznamit.yml\n"}, "jen ručně"),
@@ -77,6 +78,15 @@ class TestZaklad(unittest.TestCase):
         """Věta, že web Gravatar nepoužívá, není text z WordPressu."""
         zasady = "Matomo. Nevyužíváme Google AdSense, Gravatar ani Akismet."
         kod, vystup = spust({"dist/zasady-ochrany/index.html": zasady})
+        self.assertEqual(kod, 0, vystup)
+
+    def test_zasady_na_pravni_strance(self) -> None:
+        """Zásady smí být i na stránce `/cs/legal/`; galerie zábradlí zásady nejsou."""
+        zmeny: dict[str, str | None] = {"dist/zasady-ochrany/index.html": None}
+        zmeny["dist/project/ochranne-zabradli/index.html"] = "Zábradlí"
+        self.assertIn("chybí stránka zásad", spust(zmeny)[1])
+        zmeny["dist/cs/legal/index.html"] = "Měření návštěvnosti"
+        kod, vystup = spust(zmeny)
         self.assertEqual(kod, 0, vystup)
 
     def test_axe_v_playwrightu(self) -> None:

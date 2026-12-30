@@ -30,7 +30,7 @@ def text(cesta: Path) -> str:
     return cesta.read_text(encoding="utf-8", errors="replace") if cesta.is_file() else ""
 
 
-def kontrola_projektu(koren: Path, migrace: bool) -> list[str]:
+def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
     """Nálezy ve zdrojích projektu."""
     nalezy: list[str] = []
     if not (koren / "brand" / "brand-guidelines.md").is_file():
@@ -39,7 +39,11 @@ def kontrola_projektu(koren: Path, migrace: bool) -> list[str]:
     if not fakta:
         nalezy.append("AGENTS.md neuvádí fakt „Analytika“")
     elif not re.search("matomo", fakta[0], re.IGNORECASE) and "uživatel" not in fakta[0]:
-        nalezy.append("AGENTS.md: web se neměří a není zapsáno, že tak rozhodl uživatel")
+        nalezy.append(
+            "AGENTS.md: web se měří, ale fakt „Analytika“ to neuvádí"
+            if meri
+            else "AGENTS.md: web se neměří a není zapsáno, že tak rozhodl uživatel"
+        )
     verify = json.loads(text(koren / "package.json") or "{}").get("scripts", {}).get("verify", "")
     if "test:e2e" in verify and any(
         "@axe-core/playwright" in text(s) for s in (koren / "e2e").glob("*.ts")
@@ -94,13 +98,15 @@ def kontrola_stranek(dist: Path, meri: bool) -> list[str]:
             nalezy.append(f"{jmeno}: odkaz file://")
         if ZASTUPNY.search(obsah):
             nalezy.append(f"{jmeno}: nic neříkající popisek chybějícího obrázku")
-        if re.search(r"ochran[ay]|privacy|gdpr", str(jmeno), re.IGNORECASE):
+        if re.search(
+            r"ochran[ay]-|zasady|soukromi|privacy|gdpr|\blegal\b", str(jmeno), re.IGNORECASE
+        ):
             zasady += obsah
     if not zasady:
         return [*nalezy, "chybí stránka zásad ochrany osobních údajů"]
     if WP_ZASADY.search(zasady):
         nalezy.append("zásady jsou převzaté z WordPressu (komentáře, které web nemá)")
-    if meri and not re.search("matomo|měř[ií]", zasady, re.IGNORECASE):
+    if meri and not re.search("matomo|měř|návštěvnost|analyti", zasady, re.IGNORECASE):
         nalezy.append("web se měří, ale zásady to neuvádějí")
     return nalezy
 
@@ -116,9 +122,9 @@ def main() -> int:
     if not (dist / "index.html").is_file():
         print(f"kontrola_zakladu: NOT TESTED, chybí sestavený web {dist}", file=sys.stderr)
         return 2
-    meri = any("m.js" in text(s) and "_paq" in text(s) for s in dist.rglob("*.js"))
+    meri = any("_paq" in text(s) for p in ("*.js", "*.html") for s in dist.rglob(p))
     migrace = args.migrace or (koren / STARE_ADRESY).is_file()
-    nalezy = kontrola_projektu(koren, migrace) + kontrola_stranek(dist, meri)
+    nalezy = kontrola_projektu(koren, migrace, meri) + kontrola_stranek(dist, meri)
     for nalez in nalezy:
         print(f"kontrola_zakladu: FAIL {nalez}")
     print(f"kontrola_zakladu: {'FAIL' if nalezy else 'PASS'} ({koren.name}, nálezů {len(nalezy)})")
