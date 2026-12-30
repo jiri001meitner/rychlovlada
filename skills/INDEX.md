@@ -12,7 +12,9 @@ než začneš provádět změny.
 - [web-zalozeni/](web-zalozeni/SKILL.md): Zakládáš web, webovou aplikaci nebo
   webové rozhraní (i v existujícím projektu), spouštíš `npm create`,
   `create-astro`, `jekyll new`. Fakta projektu do `AGENTS.md`, SSOT, detekce
-  zástupných údajů, ověřovací nástroje. Sdílený skill.
+  zástupných údajů, ověřovací nástroje a kontrola toho, na co se zapomíná
+  (Matomo, zásady, značka, oznámení vyhledávačům: `kontrola_zakladu.py`).
+  Sdílený skill.
 - [web-overeni/](web-overeni/SKILL.md): Úplné ověření webu, jen na výslovný
   pokyn uživatele (před prvním vydáním, po velké změně architektury
   a u formulářů, objednávek, plateb a přihlášení ho navrhni); spouštíš
@@ -48,3 +50,7 @@ než začneš provádět změny.
   smí vzniknout jen při sestavení“. Vlastní kód je v TypeScriptu; `.js`, `.mjs`,
   `.cjs` a `.jsx` jen jako výstup sestavení ignorovaný gitem nebo převzatý
   soubor. Sdílený skill, kopie ve všech projektech.
+- [web-migrace/](web-migrace/SKILL.md): Přepisuješ web z WordPressu nebo
+  jiného CMS do Astra, nebo přebíráš migraci od jiného agenta. Staré adresy
+  včetně obrázků z `wp-content`, mrtvé upoutávky, chyby exportu. Doplňuje
+  `web-zalozeni`. Sdílený skill.

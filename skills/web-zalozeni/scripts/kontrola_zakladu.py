@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Zkontroluje, co se u webu před vydáním zapomíná: značka, měření, zásady, oznámení vyhledávačům.
+
+Web se starými adresami (`src/data/wp_expected_urls.json`, nebo volba `--migrace`)
+projde i kontrolami skillu web-migrace.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
+KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "ctecka")
+# Věty z výchozího textu WordPressu; samotné „Gravatar“ smí stát i ve větě „nepoužíváme“.
+WP_ZASADY = re.compile(
+    r"návštěvníci přidají komentář|zásady[^.]{0,40}služby Gravatar|nahráváte obrázky"
+    r"|automattic\.com/privacy|when visitors leave comments",
+    re.IGNORECASE,
+)
+ZASTUPNY = re.compile(r"\[Archivní obrázek: (?:externí archivní )?obrázek\]")
+
+
+def text(cesta: Path) -> str:
+    """Obsah souboru, nebo prázdný řetězec, když neexistuje."""
+    return cesta.read_text(encoding="utf-8", errors="replace") if cesta.is_file() else ""
+
+
+def kontrola_projektu(koren: Path, migrace: bool) -> list[str]:
+    """Nálezy ve zdrojích projektu."""
+    nalezy: list[str] = []
+    if not (koren / "brand" / "brand-guidelines.md").is_file():
+        nalezy.append("chybí brand/brand-guidelines.md")
+    fakta = re.search(r"^- Analytika[^\n]*(?:\n  [^\n]*)*", text(koren / "AGENTS.md"), re.MULTILINE)
+    if not fakta:
+        nalezy.append("AGENTS.md neuvádí fakt „Analytika“")
+    elif not re.search("matomo", fakta[0], re.IGNORECASE) and "uživatel" not in fakta[0]:
+        nalezy.append("AGENTS.md: web se neměří a není zapsáno, že tak rozhodl uživatel")
+    verify = json.loads(text(koren / "package.json") or "{}").get("scripts", {}).get("verify", "")
+    if "test:e2e" in verify and any(
+        "@axe-core/playwright" in text(s) for s in (koren / "e2e").glob("*.ts")
+    ):
+        verify += " check:axe"  # axe běží v testech Playwrightu
+    chybi = [
+        k
+        for k in (*KONTROLY, *(("parita",) if migrace else ()))
+        if not re.search(rf"check:{k}\b", verify)
+    ]
+    if chybi:
+        nalezy.append("ve „verify“ chybí check:" + ", check:".join(chybi))
+    return nalezy + (kontrola_adres(koren) if migrace else []) + kontrola_oznameni(koren)
+
+
+def kontrola_adres(koren: Path) -> list[str]:
+    """Web z WordPressu musí mít mezi hlídanými adresami i nahrané obrázky."""
+    zdroj = text(koren / STARE_ADRESY)
+    if not zdroj:
+        return ["chybí src/data/wp_expected_urls.json se starými adresami"]
+    if "/wp-content/uploads/" not in zdroj:
+        return ["wp_expected_urls.json neobsahuje staré obrázky z /wp-content/uploads/"]
+    return []
+
+
+def kontrola_oznameni(koren: Path) -> list[str]:
+    """Oznámení vyhledávačům se musí spouštět samo, ne jen ručně."""
+    workflow = [text(w) for w in (koren / ".github" / "workflows").glob("*.y*ml")]
+    oznamuje = [w for w in workflow if re.search(r"indexnow|oznamit", w, re.IGNORECASE)]
+    if not oznamuje:
+        return ["chybí workflow, které oznámí změny vyhledávačům"]
+    if any(re.search(r"^  (?:push|workflow_run):", w, re.MULTILINE) for w in oznamuje):
+        return []
+    skripty = "".join(
+        re.sub(r"(?m)^\s*#.*$", "", text(s)) for s in (koren / "scripts").glob("*.sh")
+    )
+    if re.search(r"gh workflow run \S*(?:oznam|notify|indexnow)", skripty, re.IGNORECASE):
+        return []
+    return ["oznámení vyhledávačům se spouští jen ručně, doplň ho do scripts/vydat.sh"]
+
+
+def kontrola_stranek(dist: Path, meri: bool) -> list[str]:
+    """Nálezy v sestavených stránkách."""
+    nalezy: list[str] = []
+    zasady = ""
+    for soubor in sorted(dist.rglob("*.html")):
+        obsah, jmeno = text(soubor), soubor.relative_to(dist)
+        titulek = re.search(r"<title>(.*?)</title>", obsah, re.DOTALL)
+        if titulek and "…" in html.unescape(titulek[1]):
+            nalezy.append(f"{jmeno}: uříznutý titulek")
+        if re.search(r'href="file:', obsah):
+            nalezy.append(f"{jmeno}: odkaz file://")
+        if ZASTUPNY.search(obsah):
+            nalezy.append(f"{jmeno}: nic neříkající popisek chybějícího obrázku")
+        if re.search(r"ochran[ay]|privacy|gdpr", str(jmeno), re.IGNORECASE):
+            zasady += obsah
+    if not zasady:
+        return [*nalezy, "chybí stránka zásad ochrany osobních údajů"]
+    if WP_ZASADY.search(zasady):
+        nalezy.append("zásady jsou převzaté z WordPressu (komentáře, které web nemá)")
+    if meri and not re.search("matomo|měř[ií]", zasady, re.IGNORECASE):
+        nalezy.append("web se měří, ale zásady to neuvádějí")
+    return nalezy
+
+
+def main() -> int:
+    """Vypíše nálezy; 0 = bez nálezu, 1 = nález, 2 = chybí vstup."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
+    parser.add_argument("koren", type=Path, help="kořen projektu se sestaveným dist/")
+    parser.add_argument("--migrace", action="store_true", help="web nahrazuje starší web")
+    args = parser.parse_args()
+    koren = args.koren.expanduser().resolve()
+    dist = koren / "dist"
+    if not (dist / "index.html").is_file():
+        print(f"kontrola_zakladu: NOT TESTED, chybí sestavený web {dist}", file=sys.stderr)
+        return 2
+    meri = any("m.js" in text(s) and "_paq" in text(s) for s in dist.rglob("*.js"))
+    migrace = args.migrace or (koren / STARE_ADRESY).is_file()
+    nalezy = kontrola_projektu(koren, migrace) + kontrola_stranek(dist, meri)
+    for nalez in nalezy:
+        print(f"kontrola_zakladu: FAIL {nalez}")
+    print(f"kontrola_zakladu: {'FAIL' if nalezy else 'PASS'} ({koren.name}, nálezů {len(nalezy)})")
+    return 1 if nalezy else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

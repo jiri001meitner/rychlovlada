@@ -67,6 +67,41 @@ Určí-li web vlastní písma, zařaď do testů projektu kontrolu obou variant
 do faktů projektu. Do testů patří i `kontrola_puvodu.py` (žádné externí
 CDN; vlastní CDN a schválené služby jen z faktů projektu).
 
-## 5. Před prvním vydáním
+## 5. Na co se zapomíná
+
+Platí pro nový web i pro migraci. Vzniklo z webů, kterým tyto věci
+chyběly, přestože jejich testy prošly.
+
+1. **Měření:** zeptej se, zda se má návštěvnost měřit v Matomu. Naše weby
+   se měří; „neměří se“ smí být ve faktech jen s poznámkou, že tak rozhodl
+   uživatel. Měření obnáší: web v Matomu a doménu v `matomo_cors` (na
+   xerxes jen se souhlasem, `knowledge/matomo-cors-tracker-vs-sprava.md`
+   v linuxadm), kód bez cookies měřící jen na ostré doméně (vzor
+   `jiri.meitner.cz/src/client/analytics.ts`), adresu měření v CSP role
+   (`script-src`, `connect-src`, `img-src`) a zásady, které ho popisují.
+   Ověř v prohlížeči s touto CSP a zachyceným odesláním.
+1. **Zásady ochrany údajů** piš podle skutečného provozu (logy, Matomo,
+   IP adresy), ne ze šablony. Na správce údajů a kontakt se zeptej.
+1. **Značka:** chybí-li `brand/`, vytvoř ji (pravidla, tokeny, znak, ikony,
+   sdílecí obrázek) a shodu s CSS hlídej testem.
+1. **Písmo** měj v jednom souboru. Rozdělené na základní a české znaky se
+   na pomalé lince načte zčásti a písma se smíchají uvnitř slova.
+1. **Oznámení vyhledávačům** spouští `scripts/vydat.sh` sám po přepnutí
+   ostrého webu (vzor `centruminvestic.cz`). Ruční krok se zapomene.
+1. **Kontrola** patří do `verify` jako `check:zaklad`, po buildu:
+
+```bash
+python3 -I skills/web-zalozeni/scripts/kontrola_zakladu.py .
+```
+
+Kontrola hlídá, co jde zjistit strojově. Nález oprav v projektu, kontrolu
+neoslabuj.
+
+## 6. Před prvním vydáním
+
+`npm run verify` i `scripts/nasadit.sh` spouštějí produkční sestavení. Než
+je pustíš, ověř, že ho uživatel chce; k průběžným testům stačí sestavení
+s testovací doménou. Po nasazení testu otevři změněné stránky přímo na
+testovací doméně, místní výsledek není nasazený výsledek.
 
 Proveď úplný protokol podle skillu `web-overeni`.
