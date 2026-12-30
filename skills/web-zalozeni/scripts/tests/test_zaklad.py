@@ -67,6 +67,7 @@ class TestZaklad(unittest.TestCase):
             ),
             ({"dist/zasady-ochrany/index.html": "Nic"}, "zásady to neuvádějí"),
             ({"dist/index.html": "<title>Text&hellip;</title>"}, "uříznutý titulek"),
+            ({"dist/index.html": '<a href="https://b.cz/">b</a>'}, "bez nového panelu"),
         ):
             with self.subTest(hlaska=hlaska):
                 kod, vystup = spust(zmeny)

@@ -330,6 +330,18 @@ python3 -I skills/web-uprava/scripts/kontrola_llms.py dist
 - Převod HTML na Markdown je jen v `html_markdown.py`; v projektu se
   nepíše znovu.
 
+**Externí odkazy v novém panelu** (pravidlo v `html-semantika.md`,
+Interaktivní prvky): v šablonách ani v textech se `target` nepíše, nastaví
+ho sestavení, po `llms_full.py` a před kompresí:
+
+```bash
+python3 -I skills/web-uprava/scripts/externi_odkazy.py dist
+```
+
+- Jen kontrola: volba `--kontrola`; ve `verify` ji dělá `check:zaklad`.
+- Odkazy, které vytváří skript v prohlížeči, nevidí: tam `target`, `rel`
+  a oznámení pro čtečky doplň ve skriptu.
+
 **Sitemap a `<lastmod>`** (pravidla v `seo.md`, Procházení a indexace): po
 změně generování sitemapy (`astro.config.*`, `_config.yml`, postbuild
 skripty) nebo dat aktualizací (`updatedDate`, `modIso`, `dateModified`)

@@ -14,6 +14,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-uprava" / "scripts"))
+import externi_odkazy  # pylint: disable=wrong-import-position
+
 STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
 KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "ctecka")
 # Věty z výchozího textu WordPressu; samotné „Gravatar“ smí stát i ve větě „nepoužíváme“.
@@ -125,6 +128,7 @@ def main() -> int:
     meri = any("_paq" in text(s) for p in ("*.js", "*.html") for s in dist.rglob(p))
     migrace = args.migrace or (koren / STARE_ADRESY).is_file()
     nalezy = kontrola_projektu(koren, migrace, meri) + kontrola_stranek(dist, meri)
+    nalezy += externi_odkazy.nalezy(dist)
     for nalez in nalezy:
         print(f"kontrola_zakladu: FAIL {nalez}")
     print(f"kontrola_zakladu: {'FAIL' if nalezy else 'PASS'} ({koren.name}, nálezů {len(nalezy)})")
