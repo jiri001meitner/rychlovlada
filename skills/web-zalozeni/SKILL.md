@@ -97,11 +97,19 @@ python3 -I skills/web-zalozeni/scripts/kontrola_zakladu.py .
 Kontrola hlídá, co jde zjistit strojově. Nález oprav v projektu, kontrolu
 neoslabuj.
 
-## 6. Před prvním vydáním
+## 6. Test a první vydání
 
-`npm run verify` i `scripts/nasadit.sh` spouštějí produkční sestavení. Než
-je pustíš, ověř, že ho uživatel chce; k průběžným testům stačí sestavení
-s testovací doménou. Po nasazení testu otevři změněné stránky přímo na
-testovací doméně, místní výsledek není nasazený výsledek.
+1. **Test nasazuj sám, bez ptaní,** po každé změně, kterou má uživatel
+   vidět (commit, push, `scripts/nasadit.sh`). Bez nasazení změnu nevidí.
+1. **Web se sestavuje jednou.** `nasadit.sh` sestaví vydání z pushnutého
+   commitu, nahraje ho a přepne na něj `test`. `scripts/vydat.sh` nic
+   nesestavuje, jen atomicky přepne `prod` na totéž vydání: na ostrý web
+   jde přesně to, co uživatel viděl na testu.
+1. Rozdíl mezi testem a ostrým webem dělá server a doména za běhu
+   (`X-Robots-Tag: noindex`, přístup jen z VPN, měření jen na ostré
+   doméně), ne druhé sestavení (vzor `jiri.meitner.cz`).
+1. **Ostrý web jen na pokyn uživatele.**
+1. Po nasazení testu otevři změněné stránky přímo na testovací doméně,
+   místní výsledek není nasazený výsledek.
 
 Proveď úplný protokol podle skillu `web-overeni`.
