@@ -105,9 +105,14 @@ neoslabuj.
    commitu, nahraje ho a přepne na něj `test`. `scripts/vydat.sh` nic
    nesestavuje, jen atomicky přepne `prod` na totéž vydání: na ostrý web
    jde přesně to, co uživatel viděl na testu.
-1. Rozdíl mezi testem a ostrým webem dělá server a doména za běhu
-   (`X-Robots-Tag: noindex`, přístup jen z VPN, měření jen na ostré
-   doméně), ne druhé sestavení (vzor `jiri.meitner.cz`).
+1. **Test je vždy za ipinfo:** web vidí jen klienti VPN
+   (`vpn_clients_vs_external`, `handle @localClients`), všichni ostatní na
+   každé adrese dostanou `import ipinfo`. Ověřuje to `overit_ochranu_testu`
+   při každém nasazení. Xerxes ani tvůj počítač nejsou „zvenku“, jsou na
+   seznamu povolených.
+1. Díky tomu test nepotřebuje `noindex`, proužek
+   „testovací verze“ ani jiné odlišnosti. Matomo se samo spustí jen na
+   ostré doméně (vzor `jiri.meitner.cz`).
 1. **Ostrý web jen na pokyn uživatele.**
 1. Po nasazení testu otevři změněné stránky přímo na testovací doméně,
    místní výsledek není nasazený výsledek.
