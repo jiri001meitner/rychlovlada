@@ -11,7 +11,7 @@ from pathlib import Path
 
 SKRIPT = Path(__file__).resolve().parent.parent / "kontrola_zakladu.py"
 VERIFY = " && ".join(
-    f"npm run check:{k}" for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "ctecka")
+    f"npm run check:{k}" for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
 )
 SOUBORY = {
     "brand/brand-guidelines.md": "# Značka",
@@ -100,6 +100,13 @@ class TestZaklad(unittest.TestCase):
             {"package.json": balik, "e2e/a.spec.ts": "import A from '@axe-core/playwright';"}
         )
         self.assertEqual(kod, 0, vystup)
+
+    def test_stale_zahlavi(self) -> None:
+        """Kontrola záhlaví je povinná: v check:pisma, nebo samostatně check:zahlavi."""
+        for krok, ocekavany in (("test", 1), ("check:zahlavi", 0)):
+            verify = VERIFY.replace("check:pisma", krok)
+            kod, vystup = spust({"package.json": json.dumps({"scripts": {"verify": verify}})})
+            self.assertEqual(kod, ocekavany, vystup)
 
     def test_nemerit_smi_jen_uzivatel(self) -> None:
         """NONE se zapsaným rozhodnutím uživatele projde."""

@@ -50,13 +50,13 @@ def clean_font_env(tmp: pathlib.Path) -> dict:
     return {**os.environ, "FONTCONFIG_FILE": str(conf)}
 
 
-def launch(pw, env: dict):
+def launch(pw, env: dict, **volby):
     """Chromium z Playwrightu, při nesouladu verzí systémový Chrome (oba s čistými fonty)."""
     from playwright.sync_api import Error as PlaywrightError
     try:
-        return pw.chromium.launch(env=env)
+        return pw.chromium.launch(env=env, **volby)
     except PlaywrightError:   # prohlížeč z cache Playwrightu neodpovídá verzi balíčku
-        return pw.chromium.launch(env=env, executable_path="/usr/bin/google-chrome")
+        return pw.chromium.launch(env=env, executable_path="/usr/bin/google-chrome", **volby)
 
 
 def load(context, url: str, setup, block_fonts: bool, wait_for: str | None, prepare, origins=()):

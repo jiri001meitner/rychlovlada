@@ -182,6 +182,13 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
   každá kontrola, kterou píšeš, musí nález hlásit jako chybu. Aplikace
   s daty z API volá `nalezy(page)` z vlastního testu s nejhoršími daty
   (vzor `skills/test-ui-vpn-manager/scripts/resp.py`, `resp_stress.py`).
+- **Stálé záhlaví** (`architektura-a-vykon.md`, Podpora prohlížečů
+  a CSS): povinné u každého webu. Záhlaví a zápatí nesmí při přechodu mezi
+  stránkami uskočit; po změně rozvržení nebo stylů jedné stránky spusť
+  `kontrola_zahlavi.py URL URL …` přes všechny šablony včetně krátké
+  stránky (v `spust_kontroly.sh` běží sama a přidá si `/404.html`).
+  Web bez vlastních písem ji má ve `verify` jako `check:zahlavi`
+  (`spust_kontroly.sh dist --jen-zahlavi --pages "…"`).
 - **Pole s heslem** (`html-semantika.md`, Formuláře): `type="password"` jen
   pro heslo účtu; klíče, tokeny a PSK jsou textové pole maskované přes CSS
   s okem. Po změně formuláře nebo pole s tajemstvím spusť

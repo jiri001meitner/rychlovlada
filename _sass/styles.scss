@@ -1,5 +1,10 @@
 // Import Core Clean Blog SCSS
 @use "../assets/vendor/startbootstrap-clean-blog/scss/styles.scss";
+
+// Místo pro posuvník i na krátké stránce, jinak záhlaví mezi stránkami uskočí.
+html {
+  scrollbar-gutter: stable;
+}
 /*
 h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
     margin-bottom: .5rem;

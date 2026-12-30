@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-uprava" / "scr
 import externi_odkazy  # pylint: disable=wrong-import-position
 
 STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
-KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "ctecka")
+KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
 # Věty z výchozího textu WordPressu; samotné „Gravatar“ smí stát i ve větě „nepoužíváme“.
 WP_ZASADY = re.compile(
     r"návštěvníci přidají komentář|zásady[^.]{0,40}služby Gravatar|nahráváte obrázky"
@@ -52,6 +52,8 @@ def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
         "@axe-core/playwright" in text(s) for s in (koren / "e2e").glob("*.ts")
     ):
         verify += " check:axe"  # axe běží v testech Playwrightu
+    if "check:zahlavi" in verify:
+        verify += " check:pisma"  # web bez vlastních písem: jen poloha záhlaví
     chybi = [
         k
         for k in (*KONTROLY, *(("parita",) if migrace else ()))

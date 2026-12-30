@@ -88,6 +88,9 @@ chyběly, přestože jejich testy prošly.
    na pomalé lince načte zčásti a písma se smíchají uvnitř slova.
 1. **Oznámení vyhledávačům** spouští `scripts/vydat.sh` sám po přepnutí
    ostrého webu (vzor `centruminvestic.cz`). Ruční krok se zapomene.
+1. **Stálé záhlaví:** `html { scrollbar-gutter: stable }` a stejná šířka
+   záhlaví na všech stránkách. Kontrola je povinná ve `verify`
+   (`check:pisma`, u webu bez vlastních písem `check:zahlavi`).
 1. **Kontrola** patří do `verify` jako `check:zaklad`, po buildu:
 
 ```bash
