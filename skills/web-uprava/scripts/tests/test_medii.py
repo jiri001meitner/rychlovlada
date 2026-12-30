@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import gzip
 import importlib.util
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -24,8 +27,14 @@ mod = _load_module()
 
 
 def _write_sidecars(path: Path) -> None:
-    for ext in (".zst", ".br", ".gz"):
-        path.with_name(path.name + ext).write_bytes(b"ok")
+    script = (
+        "const f=require('node:fs'),z=require('node:zlib'),p=process.argv[1],r=f.readFileSync(p);"
+        "f.writeFileSync(p+'.zst',z.zstdCompressSync(r));"
+        "f.writeFileSync(p+'.br',z.brotliCompressSync(r));f.writeFileSync(p+'.gz',z.gzipSync(r));"
+    )
+    node = shutil.which("node")
+    assert node is not None
+    subprocess.run([node, "-e", script, str(path)], check=True)
 
 
 class TestKontrolaMedii(unittest.TestCase):
@@ -99,11 +108,28 @@ class TestKontrolaMedii(unittest.TestCase):
             (dist / "photo.webp").write_bytes(b"0" * 500)
             app_js = dist / "app.js"
             app_js.write_text("console.log('hello');\n" * 20, "utf-8")
-            app_js.with_name("app.js.gz").write_bytes(b"gz")
+            app_js.with_name("app.js.gz").write_bytes(gzip.compress(app_js.read_bytes()))
             _, comp_c, errs = mod.check_dist(dist, images=False)
             self.assertEqual(comp_c, 1)
             self.assertEqual(len(errs), 1)
             self.assertIn(".zst, .br", errs[0])
+
+    def test_fail_stale_broken_and_orphan_variants(self) -> None:
+        """Nahlásí zastaralou, poškozenou a osiřelou variantu."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp)
+            app_js = dist / "app.js"
+            app_js.write_text("console.log('stary');\n" * 20, "utf-8")
+            _write_sidecars(app_js)
+            self.assertEqual(mod.check_dist(dist, images=False)[2], [])
+            app_js.write_text("console.log('novy');\n" * 20, "utf-8")
+            app_js.with_name("app.js.gz").write_bytes(b"poskozeno")
+            (dist / "zrusena.css.br").write_bytes(b"x")
+            errs = "\n".join(mod.check_dist(dist, images=False)[2])
+            self.assertIn("app.js.zst: má jiný obsah", errs)
+            self.assertIn("app.js.br: má jiný obsah", errs)
+            self.assertIn("app.js.gz: nejde rozbalit", errs)
+            self.assertIn("zrusena.css.br: varianta bez originálu", errs)
 
 
 if __name__ == "__main__":

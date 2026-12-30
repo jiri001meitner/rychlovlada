@@ -377,6 +377,8 @@ python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
   `json`, `xml`, `txt`, `webmanifest`, `map`, `ttf`/`otf`/`eot`) má vedle
   sebe varianty `.zst`, `.br` i `.gz` (přeskakuje už komprimované formáty
   jako `woff2`, `avif`, `webp` a soubory, které komprese nezmenší).
+- Rozbalí každou variantu a porovná ji s originálem; zastaralá, poškozená
+  nebo osiřelá varianta je chyba (potřebuje `node`).
 - Volby: `--jen-obrazky`, `--jen-komprese`.
 
 **Texty pro lidi a pro AI** (pravidla v `zakladni-pravidla.md`, oddíl

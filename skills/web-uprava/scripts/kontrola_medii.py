@@ -19,22 +19,13 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from komprese_obsah import neshody
+
 COMPRESS_EXT = frozenset(
-    {
-        ".html",
-        ".css",
-        ".js",
-        ".mjs",
-        ".svg",
-        ".json",
-        ".xml",
-        ".txt",
-        ".webmanifest",
-        ".map",
-        ".ttf",
-        ".otf",
-        ".eot",
-    }
+    {".html", ".css", ".js", ".mjs", ".svg", ".json", ".xml", ".txt"}
+    | {".webmanifest", ".map", ".ttf", ".otf", ".eot"}
 )
 PRECOMPRESSED_EXT = (".zst", ".br", ".gz")
 MODERN_IMG_EXT = frozenset({".avif", ".webp"})
@@ -126,12 +117,14 @@ def _check_images(dist: Path) -> tuple[int, list[str]]:
 def _check_precompressed(dist: Path) -> tuple[int, list[str]]:
     chyby: list[str] = []
     checked = 0
+    soubory: list[Path] = []
     for path in sorted(dist.rglob("*")):
         if not path.is_file():
             continue
         ext = path.suffix.lower()
         if ext not in COMPRESS_EXT:
             continue
+        soubory.append(path)
         raw = path.read_bytes()
         if len(raw) < MIN_COMPRESS_BYTES:
             continue
@@ -142,7 +135,7 @@ def _check_precompressed(dist: Path) -> tuple[int, list[str]]:
         if missing:
             rel = path.relative_to(dist).as_posix()
             chyby.append(f"komprese {rel}: chybí {', '.join(missing)}")
-    return checked, chyby
+    return checked, chyby + neshody(dist, soubory)
 
 
 def check_dist(
