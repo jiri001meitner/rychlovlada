@@ -1,7 +1,7 @@
 <head>
 
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="{{ "/assets/logo.svg" | absolute_url }}" type="image/svg+xml">
   <link rel="shortcut icon" href="{{"/assets/android-chrome-192x192.png" | absolute_url }}" sizes="192x192" type="image/png">
   <link rel="shortcut icon" href="{{"/assets/android-chrome-512x512.png" | absolute_url }}" sizes="512x512" type="image/png">
@@ -10,7 +10,6 @@
   <link rel="icon" type="image/png" sizes="16x16" href="{{ "/assets/favicon-16x16.png" | absolute_url }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ "/assets/favicon-32x32.png" | absolute_url }}">
   <link rel="manifest" href="{{"/assets/site.webmanifest" | absolute_url }}">
-  <link rel="profile" href="http://gmpg.org/xfn/11">
 
   <title>{% if page.title %}{{ page.title | escape }} - {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
   <meta name="author" content="{{ site.creator_name }}">
@@ -18,8 +17,6 @@
   <meta name="keywords" content="{% if page.keywords %}{{ page.keywords | escape }}, {{ site.keywords | escape }}{% else %}{{ site.keywords | escape }}{% endif %}">
   <link rel="preload" href="{{ "/assets/fonts/lora-400-700.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "/assets/fonts/open-sans-300-800.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
-
-  <link rel="stylesheet" href="{{ "/assets/vendor/fontawesome/css/all.min.css" | relative_url }}">
 
   <link rel="stylesheet" href="{{"/assets/main.css" | relative_url }}">
   <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">

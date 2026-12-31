@@ -146,8 +146,9 @@ assets/main.scss
    │
    └──► _sass/styles.scss
            │
-           ├──► assets/vendor/bootstrap/scss/bootstrap.scss
-           └──► assets/vendor/startbootstrap-clean-blog/scss/styles.scss
+           └──► _sass/_zaklad.scss (jen použité části)
+                   ├──► assets/vendor/bootstrap/scss/
+                   └──► assets/vendor/startbootstrap-clean-blog/scss/
                    │ (kompilace přes Dart Sass / sass-embedded)
                    ▼
            _site/assets/main.css
@@ -158,8 +159,11 @@ assets/main.scss
 1. **Žádné `node_modules` za běhu:** Produkční kód nepoužívá npm balíčky přímo.
 1. **Vendorované SCSS:** Bootstrap SCSS a Clean Blog leží přímo
    v `assets/vendor/`.
-1. **Vlastní písma:** Lora a Open Sans (`assets/fonts/`) i ikony Font Awesome
-   (`assets/vendor/fontawesome/`) servíruje web sám.
+1. **Vlastní písma:** Lora a Open Sans (`assets/fonts/`) servíruje web sám.
+   Ikony jsou SVG vložené v HTML (`_includes/ikona.html`).
+1. **Fotky:** originál WebP v `img/`, velikosti v AVIF a WebP vyrobí
+   `python3 scripts/obrazky.py` do `img/opt/` (commitují se), do stránky je
+   vkládá `_includes/obrazek.html`. JPG, PNG a GIF na web nepatří.
 1. **Žádné cizí servery:** Bootstrap JS je v `assets/vendor/bootstrap/js/`,
    návštěvnost měří vlastní Matomo (`_ts/analytics.ts`).
 1. **Dart Sass:** Projekt používá `sass-embedded` a `jekyll-sass-converter 3.x`.

@@ -3,11 +3,8 @@ layout: default
 ---
 
 <!-- Page Header -->
-{% if page.background %}
-<header class="masthead" style="background-image: url('{{ page.background | prepend: site.baseurl | replace: '//', '/' }}')">
-  {% else %}
-  <header class="masthead">
-    {% endif %}
+<header class="masthead">
+    {% include zahlavi-pozadi.html %}
     <div class="container position-relative">
       <div class="row">
         <div class="col-lg-8 col-md-10 mx-auto">
@@ -17,7 +14,7 @@ layout: default
             <h2 class="subheading">{{ page.subtitle }}</h2>
             {% endif %}
             <span class="meta">{% include localized_date.html date=page.date %} &middot;
-              <a href="#">{% if page.author %}{{ page.author }}{% else %}{{ site.author }}{% endif %}</a>
+              {% if page.author %}{{ page.author }}{% else %}{{ site.author }}{% endif %}
               &middot; {% include read_time.html content=page.content %}
             </span>
           </div>
@@ -37,12 +34,12 @@ layout: default
         <div class="clearfix">
 
           {% if page.previous.url %}
-          <a class="btn btn-primary float-start" href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.previous.title }}"><span class="fas fa-arrow-left" aria-hidden="true"></span> Předchozí<span class="d-none d-md-inline">
+          <a class="btn btn-primary float-start" href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.previous.title }}">{% include ikona.html nazev="vlevo" %} Předchozí<span class="d-none d-md-inline">
               příspěvek</span></a>
           {% endif %}
           {% if page.next.url %}
           <a class="btn btn-primary float-end" href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.next.title }}">Novější<span class="d-none d-md-inline">
-              příspěvek</span> <span class="fas fa-arrow-right" aria-hidden="true"></span></a>
+              příspěvek</span> {% include ikona.html nazev="vpravo" %}</a>
           {% endif %}
 
         </div>

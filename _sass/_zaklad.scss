@@ -1,0 +1,77 @@
+// Bootstrap a Clean Blog jen v částech, které web používá (celý Bootstrap má
+// přes 200 kB). Nová třída Bootstrapu v šabloně potřebuje svou část tady.
+@import "../assets/vendor/startbootstrap-clean-blog/scss/variables";
+
+// Tyrkysová ze šablony (#0085a1) nemá na bílé kontrast 4,5:1.
+$teal: #00738c;
+$primary: $teal;
+$min-contrast-ratio: 4.5;
+$enable-dark-mode: false;
+
+@import "../assets/vendor/bootstrap/scss/functions";
+@import "../assets/vendor/bootstrap/scss/variables";
+@import "../assets/vendor/bootstrap/scss/variables-dark";
+
+$theme-colors: map-get-multiple($theme-colors, "primary" "warning" "light");
+
+@import "../assets/vendor/bootstrap/scss/maps";
+@import "../assets/vendor/bootstrap/scss/mixins";
+@import "../assets/vendor/bootstrap/scss/utilities";
+
+@import "../assets/vendor/bootstrap/scss/root";
+@import "../assets/vendor/bootstrap/scss/reboot";
+@import "../assets/vendor/bootstrap/scss/type";
+@import "../assets/vendor/bootstrap/scss/images";
+@import "../assets/vendor/bootstrap/scss/containers";
+@import "../assets/vendor/bootstrap/scss/buttons";
+@import "../assets/vendor/bootstrap/scss/transitions";
+@import "../assets/vendor/bootstrap/scss/nav";
+@import "../assets/vendor/bootstrap/scss/navbar";
+@import "../assets/vendor/bootstrap/scss/alert";
+@import "../assets/vendor/bootstrap/scss/list-group";
+@import "../assets/vendor/bootstrap/scss/tooltip";
+@import "../assets/vendor/bootstrap/scss/helpers/clearfix";
+@import "../assets/vendor/bootstrap/scss/helpers/position";
+@import "../assets/vendor/bootstrap/scss/helpers/visually-hidden";
+
+// Mřížka: web má jediný střední sloupec.
+.row {
+  @include make-row();
+
+  > * {
+    @include make-col-ready();
+  }
+}
+
+.col-md-10 {
+  @include media-breakpoint-up(md) {
+    @include make-col(10);
+  }
+}
+
+.col-lg-8 {
+  @include media-breakpoint-up(lg) {
+    @include make-col(8);
+  }
+}
+
+$utilities: map-get-multiple(
+  $utilities,
+  "float" "display" "position" "border" "margin" "margin-x" "margin-y"
+  "margin-end" "margin-bottom" "margin-start" "padding" "text-align" "color" "rounded"
+);
+$display: map-get($utilities, "display");
+$utilities: map-merge($utilities, ("display": map-merge($display, (print: false, values: none inline block))));
+
+@each $name in "float" "margin" "margin-x" "margin-y" "margin-end" "margin-bottom" "margin-start" "padding" "text-align" {
+  $utilities: map-merge($utilities, ($name: map-merge(map-get($utilities, $name), (responsive: false))));
+}
+
+@import "../assets/vendor/bootstrap/scss/utilities/api";
+
+@import "../assets/vendor/startbootstrap-clean-blog/scss/global";
+@import "../assets/vendor/startbootstrap-clean-blog/scss/components/buttons";
+@import "../assets/vendor/startbootstrap-clean-blog/scss/components/navbar";
+@import "../assets/vendor/startbootstrap-clean-blog/scss/sections/footer";
+@import "../assets/vendor/startbootstrap-clean-blog/scss/sections/masthead";
+@import "../assets/vendor/startbootstrap-clean-blog/scss/sections/post";

@@ -48,9 +48,15 @@ sitemap: true
 ### Pravidla pro obrázek (`background`)
 
 - Obrázky ukládej do `img/posts/`.
-- Preferuj formát WebP pro rychlé načítání.
+- Originál ulož jako WebP široký aspoň 1792 px a spusť
+  `python3 scripts/obrazky.py`: vyrobí všechny velikosti v AVIF a WebP
+  (`img/opt/`, `_data/obrazky.json`), commitují se.
 - V těle článku uveď obrázek v tagu `<figure>` s popiskem `<figcaption>`
-  a smysluplným `alt` textem.
+  a smysluplným `alt` textem, vždy přes include:
+
+  ```html
+  {% include obrazek.html src="/img/posts/YYYY-MM-DD.webp" alt="Popis" %}
+  ```
 
 ### Pravidla pro emotikon `📣` v titulku
 

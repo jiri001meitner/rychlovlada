@@ -119,8 +119,8 @@ ______________________________________________________________________
 Web **nepoužívá `node_modules` za běhu**:
 
 - **Vendorované v `assets/vendor/`**: Bootstrap 5 a Clean Blog (SCSS se
-  kompiluje do `assets/main.css` přes `_sass/styles.scss`), Bootstrap JS
-  a Font Awesome (CSS i písma ikon).
+  kompiluje do `assets/main.css` přes `_sass/styles.scss`), Bootstrap JS.
+  Nová třída Bootstrapu v šabloně potřebuje svou část v `_sass/_zaklad.scss`.
 - **Z cizích serverů se nenačítá nic** (skripty, styly ani písma); jediná
   výjimka je vlastní Matomo.
 - `package.json` slouží pouze jako záznam verzí.
@@ -187,7 +187,7 @@ Podle `~/weby/knowledge/standardy/fakta-projektu-sablona.md`, převzato
 - Hlavička CSP: UNKNOWN
 - Přesměrování spravuje Caddy: UNKNOWN
 - Určená písma: Lora (text), Open Sans (titulky, navigace), z `assets/fonts/`
-  (`_sass/_fonts.scss`); ikony Font Awesome z `assets/vendor/fontawesome/`.
+  (`_sass/_fonts.scss`); ikony jsou SVG v `_includes/ikona.html`.
   Google Fonts a jiné cizí služby písem jsou zakázané (rozhodl uživatel
   2026-12-31). Ověřuje `scripts/check.sh`
 - Schválené služby třetích stran: NONE (Google Analytics, Microsoft Clarity

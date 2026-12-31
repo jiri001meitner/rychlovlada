@@ -1,3 +1,1 @@
-<span class="reading-time" title="Odhadovaný čas čtení">
-  {% assign words = include.content | number_of_words %}
-  {% if words < 270 %} 1 min {% else %} {{ words | divided_by:135 }} minuty {% endif %} čtení </span>
+{% assign words = include.content | strip_html | number_of_words %}<span class="reading-time" title="Odhadovaný čas čtení">{{ words | divided_by: 135 | at_least: 1 }} min čtení</span>

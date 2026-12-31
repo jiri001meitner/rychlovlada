@@ -1,0 +1,1 @@
+{% if page.background contains ".svg" %}<img class="masthead-pozadi" src="{{ page.background }}" alt="" width="1792" height="1024" fetchpriority="high">{% elsif page.background %}{% include obrazek.html src=page.background alt="" trida="masthead-pozadi" sizes="100vw" hned=true %}{% endif %}

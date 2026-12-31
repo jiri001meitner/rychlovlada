@@ -25,7 +25,7 @@
         "type": "git",
         "url": "https://github.com/StartBootstrap/startbootstrap-clean-blog-jekyll.git"
     },
-    "comment": "Web tyto balíčky za běhu nenačítá z node_modules. Slouží jako záznam verzí, které jsou vendorované v assets/vendor/ (Bootstrap, šablona Clean Blog, Font Awesome). Postup aktualizace je popsaný v AGENTS.md.",
+    "comment": "Web tyto balíčky za běhu nenačítá z node_modules. Slouží jako záznam verzí, které jsou vendorované v assets/vendor/ (Bootstrap, šablona Clean Blog) a ikony Font Awesome v _includes/ikona.html. Postup aktualizace je popsaný v AGENTS.md.",
     "dependencies": {
         "@fortawesome/fontawesome-free": "7.3.1",
         "bootstrap": "5.3.8",

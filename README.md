@@ -103,9 +103,10 @@ ______________________________________________________________________
 Web nepoužívá `node_modules` za běhu:
 
 - **Bootstrap 5 (SCSS i JS) a Clean Blog** jsou vendorované v `assets/vendor/`.
-- **Kompilace SCSS:** Zajišťuje Dart Sass (`sass-embedded`).
-- **Písma a ikony:** Lora a Open Sans v `assets/fonts/`, Font Awesome
-  v `assets/vendor/fontawesome/`; web je servíruje sám.
+- **Kompilace SCSS:** Zajišťuje Dart Sass (`sass-embedded`); části Bootstrapu,
+  které web používá, vybírá `_sass/_zaklad.scss`.
+- **Písma a ikony:** Lora a Open Sans v `assets/fonts/`, ikony Font
+  Awesome (CC BY 4.0) jako SVG v `_includes/ikona.html`.
 - **Cizí servery:** web z nich nenačítá nic. Návštěvnost měří vlastní
   Matomo bez cookies (`_ts/analytics.ts`).
 - Postup aktualizace knihoven popisuje

@@ -6,68 +6,13 @@
   <div class="container">
     <div class="row">
       <div class="col-lg-8 col-md-10 mx-auto">
+        {% if site.facebook_username %}
         <ul class="list-inline text-center mb-0">
-          {% if site.email %}
           <li class="list-inline-item">
-            <a href="mailto:{{ site.email | encode_email }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="far fa-envelope fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
+            <a class="ikona-kruh" href="https://www.facebook.com/{{ site.facebook_username }}" aria-label="RychloVláďa na Facebooku">{% include ikona.html nazev="facebook" %}</a>
           </li>
-          {% endif %}
-          {% if site.twitter_username %}
-          <li class="list-inline-item">
-            <a href="https://twitter.com/{{ site.twitter_username }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="fab fa-twitter fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
-          </li>
-          {% endif %}
-          {% if site.facebook_username %}
-          <li class="list-inline-item">
-            <a href="https://www.facebook.com/{{ site.facebook_username }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="fab fa-facebook-f fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
-          </li>
-          {% endif %}
-          {% if site.linkedin_username %}
-          <li class="list-inline-item">
-            <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="fab fa-linkedin fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
-          </li>
-          {% endif %}
-          {% if site.github_username %}
-          <li class="list-inline-item">
-            <a href="https://github.com/{{ site.github_username }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="fab fa-github fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
-          </li>
-          {% endif %}
-          {% if site.instagram_username %}
-          <li class="list-inline-item">
-            <a href="https://instagram.com/{{ site.instagram_username }}">
-              <span class="fa-stack fa-lg">
-                <span class="fas fa-circle fa-stack-2x"></span>
-                <span class="fab fa-instagram fa-stack-1x fa-inverse"></span>
-              </span>
-            </a>
-          </li>
-          {% endif %}
         </ul>
+        {% endif %}
         <p class="copyright small text-center text-muted mb-0">
           © 2023–{{ 'now' | date: "%Y" }}
           <a href="{{ site.creator_web }}" title="{{ site.creator_web_moto }}">{{ site.creator_web_name }}</a> – <a href="{{ site.creator_linkedin }}" rel="nofollow" title="LinkedIn autora">{{ site.creator_name }}</a> pro Mácu a Vláďu.

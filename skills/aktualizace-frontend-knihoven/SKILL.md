@@ -1,6 +1,6 @@
 ---
 name: aktualizace-frontend-knihoven
-description: Postup aktualizace vendorovaných knihoven (Bootstrap SCSS i JS, Clean Blog, Font Awesome) v assets/vendor/.
+description: Postup aktualizace vendorovaných knihoven (Bootstrap SCSS i JS, Clean Blog) a ikon Font Awesome v assets/vendor/.
 metadata:
   guard:
     paths:
@@ -34,7 +34,7 @@ Všechny knihovny jsou **vendorované v `assets/vendor/`**:
 - Bootstrap SCSS a šablona Clean Blog se kompilují do `assets/main.css` přes
   `_sass/styles.scss`.
 - Bootstrap JS odkazuje `_includes/scripts.html`.
-- Font Awesome (hotové CSS a písma ikon) odkazuje `_includes/head.html`.
+- Ikony Font Awesome jsou SVG vložená v `_includes/ikona.html`.
 
 `package.json` uvádí balíčky pouze jako **záznam verzí**, nic se z něj za běhu
 nesestavuje. Pouhé `npm update` nestačí.
@@ -80,16 +80,13 @@ To aktualizuje `package.json`, `package-lock.json` a stáhne soubory do
     assets/vendor/startbootstrap-clean-blog/js/
   ```
 
-- Font Awesome (CSS a písma ikon):
-
-  ```bash
-  FA=node_modules/@fortawesome/fontawesome-free
-  cp "$FA/css/all.min.css" assets/vendor/fontawesome/css/
-  cp "$FA"/webfonts/*.woff2 assets/vendor/fontawesome/webfonts/
-  cp "$FA/LICENSE.txt" assets/vendor/fontawesome/
-  ```
+- Font Awesome: `viewBox` a `d` použitých ikon z
+  `node_modules/@fortawesome/fontawesome-free/svgs/` do `_includes/ikona.html`.
 
 ### Krok 3: Oprava importu v Clean Blog SCSS
+
+Web kompiluje jen části vyjmenované v `_sass/_zaklad.scss`; po povýšení ověř,
+že tam uvedené soubory existují a vzhled se nezměnil.
 
 V souboru `assets/vendor/startbootstrap-clean-blog/scss/styles.scss` musí import
 Bootstrapu směřovat na relativní cestu:

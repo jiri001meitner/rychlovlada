@@ -1,18 +1,61 @@
-// Import Core Clean Blog SCSS
-@use "../assets/vendor/startbootstrap-clean-blog/scss/styles.scss";
+@use "zaklad";
 @use "fonts";
 
 // Místo pro posuvník i na krátké stránce, jinak záhlaví mezi stránkami uskočí.
 html {
   scrollbar-gutter: stable;
 }
-/*
-h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
-    margin-bottom: .5rem;
-    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    font-weight: 750;
-    line-height: 1.2;
-    padding-left: 2rem; 
-    padding-right: 2rem;
+
+.ikona {
+  block-size: 1em;
+  inline-size: 1.25em;
+  vertical-align: -0.125em;
 }
-*/
+
+.ikona-kruh {
+  display: inline-grid;
+  place-content: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  font-size: 1.5rem;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--bs-body-color);
+}
+
+// Fotka v záhlaví je obrázek v HTML, aby ji prohlížeč našel hned; ztmavuje ji ::before šablony.
+.masthead-pozadi {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+header.masthead {
+  isolation: isolate;
+
+  &::before {
+    z-index: 1;
+  }
+
+  > .container {
+    z-index: 2;
+  }
+}
+
+.robot-404 {
+  inline-size: 30%;
+  block-size: auto;
+}
+
+// Odkaz pro klávesnici: po fokusu nad menu.
+.preskocit:focus {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 2000;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  background: var(--bs-primary);
+}
