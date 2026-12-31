@@ -3,10 +3,9 @@
 # Pro testy projektu (npm run verify, scripts/check.sh):
 #
 #   bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "Archivo,Martian Mono" \
-#        [--pages "/ /cs/ /kontakt/"] [--allow "Monaco,…"] [--allow-origin URL,…] [--allow-service URL,…]
+#        [--pages "/ /cs/ /kontakt/"] [--allow-origin URL,…] [--allow-service URL,…]
 #
-# --allow: další povolená (systémová) písma, např. z převzatých knihoven pro kód.
-# --jen-zahlavi: jen poloha záhlaví, pro web bez vlastních písem (npm run check:zahlavi); --expect netřeba.
+# --expect je povinné: každý text musí mít písmo ze souboru webu, systémové smí být jen záloha.
 # Běžící aplikace místo sestaveného webu: první argument je adresa (http://…), přihlášenou
 # relaci předá --storage-state <soubor> (Playwright storageState, např. z e2e testu).
 #
@@ -33,7 +32,7 @@ main() {
   trap cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  local here target expect="" pages="/" allow="" allow_origin="" allow_service="" state="" jen_zahlavi=""
+  local here target expect="" pages="/" allow_origin="" allow_service="" state=""
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   [[ $# -ge 1 ]] || die "chybí adresář sestaveného webu nebo adresa aplikace"
   target="$1"
@@ -42,15 +41,13 @@ main() {
     case "$1" in
       --expect) expect="$2"; shift 2 ;;
       --pages) pages="$2"; shift 2 ;;
-      --allow) allow="$2"; shift 2 ;;
       --allow-origin) allow_origin="$2"; shift 2 ;;
       --allow-service) allow_service="$2"; shift 2 ;;
-      --jen-zahlavi) jen_zahlavi=1; shift ;;
       --storage-state) state="$2"; shift 2 ;;
       *) die "neznámý přepínač $1" ;;
     esac
   done
-  [[ -n "$expect$jen_zahlavi" ]] || die "chybí --expect (určená písma z faktů projektu)"
+  [[ -n "${expect//[, ]/}" ]] || die "chybí --expect (určená písma z faktů projektu)"
 
   local cache venv python
   cache="${XDG_CACHE_HOME:-$HOME/.cache}/web-kontroly"
@@ -87,7 +84,6 @@ main() {
   local -a zahlavi=("${urls[@]}")
   [[ -z "${dist:-}" || ! -f "$dist/404.html" || " $pages " == *" /404.html "* ]] || zahlavi+=("$base/404.html")
   "$python" "$here/kontrola_zahlavi.py" "${zahlavi[@]}" "${extra[@]}" || status=1
-  [[ -z "$jen_zahlavi" ]] || return "$status"
 
   local out="${KONTROLY_OUT:-$(mktemp -d)}"
   printf 'snímky: %s\n' "$out"
@@ -106,7 +102,7 @@ main() {
       rc=0
       "$python" "$here/kontrola_puvodu.py" "${part[@]}" --allow-origin "$allow_origin" \
         --allow-service "$allow_service" "${extra[@]}" || rc=1
-      "$python" "$here/kontrola_pisem.py" "${part[@]}" --expect "$expect" --allow "$allow" \
+      "$python" "$here/kontrola_pisem.py" "${part[@]}" --expect "$expect" \
         --allow-origin "$allow_origin" --out "$out" "${extra[@]}" || rc=1
       "$python" "$here/kontrola_preteceni.py" "${part[@]}" "${extra[@]}" || rc=1
       exit "$rc"

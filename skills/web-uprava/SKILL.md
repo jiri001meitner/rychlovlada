@@ -187,8 +187,6 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
   stránkami uskočit; po změně rozvržení nebo stylů jedné stránky spusť
   `kontrola_zahlavi.py URL URL …` přes všechny šablony včetně krátké
   stránky (v `spust_kontroly.sh` běží sama a přidá si `/404.html`).
-  Web bez vlastních písem ji má ve `verify` jako `check:zahlavi`
-  (`spust_kontroly.sh dist --jen-zahlavi --pages "…"`).
 - **Pole s heslem** (`html-semantika.md`, Formuláře): `type="password"` jen
   pro heslo účtu; klíče, tokeny a PSK jsou textové pole maskované přes CSS
   s okem. Po změně formuláře nebo pole s tajemstvím spusť
@@ -207,7 +205,10 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
   `scripts/requirements.txt` v `~/.cache/web-kontroly`):
   `bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "…"
   --pages "/ /cs/"`
-  jako `npm run check:pisma` v `verify`. Určená písma, vlastní CDN a schválené
+  jako `npm run check:pisma` ve `verify` a v `scripts/nasadit.sh` mezi
+  sestavením a nahráním na server (hlídá `check:zaklad`). Text s písmem bez
+  souboru na webu (`system-ui`, `monospace` …) je chyba bez výjimky,
+  oprav ho ve webu. Určená písma, vlastní CDN a schválené
   služby ber z faktů projektu. Chybí-li krok v testech projektu, nahlas to
   a doplň ho.
 - **Aplikace s přihlášením** (bez sestaveného webu): místo adresáře předej

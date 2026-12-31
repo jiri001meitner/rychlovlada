@@ -11,9 +11,6 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import Error as PlaywrightError
 
-GENERIC = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
-           "ui-sans-serif", "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
-           "-apple-system", "blinkmacsystemfont", "inherit", "initial"}
 FONT_FILE = re.compile(r"\.(woff2?|ttf|otf|eot)(\?|#|$)", re.IGNORECASE)
 # Služby, ze kterých se písma typicky vkládají cizím stylem (@import, <link>); i jejich CSS je vada.
 FONT_HOSTS = re.compile(r"(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|p\.typekit\.net"

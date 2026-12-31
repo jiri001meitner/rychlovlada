@@ -62,10 +62,11 @@ Připrav nástroje pro úplný protokol z `overovani.md` jen v rozsahu, který
 projekt potřebuje, a příkazy zapiš do faktů projektu. Nepřidávej
 závislosti, které by duplikovaly existující nástroje.
 
-Určí-li web vlastní písma, zařaď do testů projektu kontrolu obou variant
-(`kontrola_pisem.py`, skill `web-uprava`, oddíl 4) a určená písma zapiš
-do faktů projektu. Do testů patří i `kontrola_puvodu.py` (žádné externí
-CDN; vlastní CDN a schválené služby jen z faktů projektu).
+Každý web má vlastní písma ze souborů, které sám posílá. Zařaď
+`check:pisma` (skill `web-uprava`, oddíl 4) do `verify` i do
+`scripts/nasadit.sh` a určená písma zapiš do faktů projektu. Do testů
+patří i `kontrola_puvodu.py` (žádné externí CDN; vlastní CDN a schválené
+služby jen z faktů projektu).
 
 ## 5. Na co se zapomíná
 
@@ -90,7 +91,7 @@ chyběly, přestože jejich testy prošly.
    ostrého webu (vzor `centruminvestic.cz`). Ruční krok se zapomene.
 1. **Stálé záhlaví:** `html { scrollbar-gutter: stable }` a stejná šířka
    záhlaví na všech stránkách. Kontrola je povinná ve `verify`
-   (`check:pisma`, u webu bez vlastních písem `check:zahlavi`).
+   (běží v `check:pisma`).
 1. **Kontrola** patří do `verify` jako `check:zaklad`, po buildu:
 
 ```bash

@@ -11,11 +11,14 @@ from pathlib import Path
 
 SKRIPT = Path(__file__).resolve().parent.parent / "kontrola_zakladu.py"
 VERIFY = " && ".join(
-    f"npm run check:{k}" for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
+    f"npm run check:{k}"
+    for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
 )
+VERIFY_ZAHLAVI = json.dumps({"scripts": {"verify": VERIFY.replace("check:pisma", "check:zahlavi")}})
+PISMA = "- Určená písma: Archivo\n"
 SOUBORY = {
     "brand/brand-guidelines.md": "# Značka",
-    "AGENTS.md": "- Analytika: vlastní Matomo\n  bez cookies\n- Další: x\n",
+    "AGENTS.md": "- Analytika: vlastní Matomo\n  bez cookies\n" + PISMA,
     "package.json": json.dumps({"scripts": {"verify": VERIFY}}),
     ".github/workflows/oznamit.yml": "on:\n  workflow_dispatch:\n# indexnow\n",
     "scripts/vydat.sh": "gh workflow run oznamit.yml\n",
@@ -54,9 +57,9 @@ class TestZaklad(unittest.TestCase):
         """Jedna chybějící věc = jeden popsaný nález."""
         for zmeny, hlaska in (
             ({"brand/brand-guidelines.md": None}, "chybí brand"),
-            ({"AGENTS.md": "- Analytika: NONE\n", "dist/a.js": ""}, "web se neměří"),
-            ({"AGENTS.md": "- Analytika: UNKNOWN\n"}, "web se měří, ale fakt"),
-            ({"AGENTS.md": "# nic\n"}, "neuvádí fakt"),
+            ({"AGENTS.md": "- Analytika: NONE\n" + PISMA, "dist/a.js": ""}, "web se neměří"),
+            ({"AGENTS.md": "- Analytika: UNKNOWN\n" + PISMA}, "web se měří, ale fakt"),
+            ({"AGENTS.md": "# nic\n" + PISMA}, "neuvádí fakt"),
             ({"package.json": "{}"}, "check:zaklad"),
             ({"scripts/vydat.sh": "# gh workflow run oznamit.yml\n"}, "jen ručně"),
             ({".github/workflows/oznamit.yml": None}, "chybí workflow"),
@@ -101,16 +104,30 @@ class TestZaklad(unittest.TestCase):
         )
         self.assertEqual(kod, 0, vystup)
 
-    def test_stale_zahlavi(self) -> None:
-        """Kontrola záhlaví je povinná: v check:pisma, nebo samostatně check:zahlavi."""
-        for krok, ocekavany in (("test", 1), ("check:zahlavi", 0)):
-            verify = VERIFY.replace("check:pisma", krok)
-            kod, vystup = spust({"package.json": json.dumps({"scripts": {"verify": verify}})})
-            self.assertEqual(kod, ocekavany, vystup)
+    def test_vlastni_pisma(self) -> None:
+        """Bez vlastních písem a bez jejich kontroly při nasazení web neprojde."""
+        fakt = "- Analytika: Matomo\n"
+        for zmeny, hlaska in (
+            ({"AGENTS.md": fakt}, "Určená písma"),
+            ({"AGENTS.md": fakt + "- Určená písma: NONE (jen systémová)\n"}, "Určená písma"),
+            ({"package.json": VERIFY_ZAHLAVI}, "check:pisma"),
+            ({"scripts/nasadit.sh": "npm run build\n# npm run check:pisma\n"}, "nasadit.sh"),
+        ):
+            with self.subTest(hlaska=hlaska, zmeny=zmeny):
+                kod, vystup = spust(zmeny)
+                self.assertEqual(kod, 1, vystup)
+                self.assertIn(hlaska, vystup)
+        kod, vystup = spust({"AGENTS.md": fakt + "- Určená písma: `Alegreya` (titulky)\n"})
+        self.assertEqual(kod, 0, vystup)
+        for krok in ("check:pisma", "verify"):
+            kod, vystup = spust({"scripts/nasadit.sh": f"npm run {krok}\n"})
+            self.assertEqual(kod, 0, vystup)
 
     def test_nemerit_smi_jen_uzivatel(self) -> None:
         """NONE se zapsaným rozhodnutím uživatele projde."""
-        kod, vystup = spust({"AGENTS.md": "- Analytika: NONE (rozhodl uživatel 1. 1. 2027)\n"})
+        kod, vystup = spust(
+            {"AGENTS.md": "- Analytika: NONE (rozhodl uživatel 1. 1. 2027)\n" + PISMA}
+        )
         self.assertEqual(kod, 0, vystup)
 
     def test_migrace(self) -> None:

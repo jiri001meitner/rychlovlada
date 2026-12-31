@@ -52,8 +52,6 @@ def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
         "@axe-core/playwright" in text(s) for s in (koren / "e2e").glob("*.ts")
     ):
         verify += " check:axe"  # axe běží v testech Playwrightu
-    if "check:zahlavi" in verify:
-        verify += " check:pisma"  # web bez vlastních písem: jen poloha záhlaví
     chybi = [
         k
         for k in (*KONTROLY, *(("parita",) if migrace else ()))
@@ -61,7 +59,22 @@ def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
     ]
     if chybi:
         nalezy.append("ve „verify“ chybí check:" + ", check:".join(chybi))
+    nalezy += kontrola_pisem(koren)
     return nalezy + (kontrola_adres(koren) if migrace else []) + kontrola_oznameni(koren)
+
+
+def kontrola_pisem(koren: Path) -> list[str]:
+    """Web má vlastní písma a bez jejich kontroly se nenasadí."""
+    nalezy: list[str] = []
+    vzor = r"^- Určená písma[^:\n]*:[\s`„\"]*(\w*)"
+    fakt = re.search(vzor, text(koren / "AGENTS.md"), re.MULTILINE)
+    if not fakt or fakt[1] in {"", "NONE", "NOT", "UNKNOWN"}:
+        nalezy.append("AGENTS.md neuvádí „Určená písma“; každý text musí mít písmo ze souboru webu")
+    nasazeni = koren / "scripts" / "nasadit.sh"
+    prikazy = re.sub(r"(?m)^\s*#.*$", "", text(nasazeni))
+    if nasazeni.is_file() and not re.search(r"npm run (?:verify|check:pisma)\b", prikazy):
+        nalezy.append("scripts/nasadit.sh před nahráním nespouští npm run check:pisma")
+    return nalezy
 
 
 def kontrola_adres(koren: Path) -> list[str]:

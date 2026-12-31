@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Kontrola písem webu ve dvou variantách (standard architektura-a-vykon.md, oddíl Fonty).
 
-A) Písma povolená: každé písmo jde z původu stránky (žádné Google Fonts ani jiná cizí
+A) Písma povolená: každý text má písmo ze souboru webu (systémové smí být jen záloha),
+   každé písmo jde z původu stránky (žádné Google Fonts ani jiná cizí
    služba), určená písma se načtou (žádný neúspěšný požadavek, document.fonts
    „loaded“) a text, který je určuje, se jimi skutečně vykreslí (CDP, ne vypočtený styl).
 B) Písma zablokovaná: náhradní písmo nerozbije vzhled (žádný nový vodorovný posuv
    ani nově oříznutý text oproti variantě A). Snímky obou variant jdou do --out.
 
 Použití:
-  kontrola_pisem.py URL [URL …] --expect "Archivo,Martian Mono" [--allow "ui-monospace"]
+  kontrola_pisem.py URL [URL …] --expect "Archivo,Martian Mono"
                     [--widths 360,1440] [--schemes light,dark] [--out DIR] [--wait SELEKTOR]
 Projekty s přihlášením volají run() z vlastního obalu (vzor: skill test-ui-vpn-manager, pisma.py).
 Návratový kód 1 = některá kontrola selhala.
@@ -22,7 +23,7 @@ import re
 import sys
 import tempfile
 
-from pisma_mereni import FONT_FILE, GENERIC, foreign_font, measure, norm
+from pisma_mereni import FONT_FILE, foreign_font, measure, norm
 
 
 def default_setup(page, block_fonts: bool) -> None:
@@ -87,13 +88,13 @@ def matches(rendered: str, family: str) -> bool:
     return norm(rendered).startswith(norm(family)) or norm(family).startswith(norm(rendered))
 
 
-def evaluate(label: str, a: dict, b: dict, failed: list[str], expect: set[str], allow: set[str]) -> list[str]:
+def evaluate(label: str, a: dict, b: dict, failed: list[str], expect: set[str]) -> list[str]:
     """Porovná obě varianty a vrátí seznam selhání."""
     errors = [f"{label}: {problem}" for problem in dict.fromkeys(failed)]
     face_families = {f["family"].lower() for f in a["faces"]}
     loaded = {f["family"].lower() for f in a["faces"] if f["status"] == "loaded"}
     wrong: dict[str, set[str]] = {}
-    foreign: dict[str, int] = {}
+    fileless: dict[str, list[str]] = {}
     missing: dict[str, set[str]] = {}
     used = set()
     for el in a["elements"]:
@@ -116,14 +117,14 @@ def evaluate(label: str, a: dict, b: dict, failed: list[str], expect: set[str], 
             used.add(first)
             if others:
                 missing.setdefault(first, set()).add(f'{names} ({el["tag"]} "{el["text"]}")')
-        elif expect and first not in GENERIC and first not in allow:
-            foreign[first] = foreign.get(first, 0) + 1
+        elif any("emoji" not in f["name"].lower() for f in el["used"]):
+            fileless.setdefault(first, []).append(f'{el["tag"]} "{el["text"]}"')
     for family, samples in wrong.items():
         errors.append(f"{label}: určené písmo „{family}“ se nevykreslilo, místo něj: {'; '.join(sorted(samples)[:3])}")
     for family, samples in missing.items():
         errors.append(f"{label}: písmu „{family}“ chybí znaky, část textu je v jiném písmu: {'; '.join(sorted(samples)[:3])}")
-    for family, count in foreign.items():
-        errors.append(f"{label}: {count} prvků má písmo „{family}“, které není mezi určenými")
+    for family, samples in fileless.items():
+        errors.append(f"{label}: písmo „{family}“ nemá soubor na webu, prvků {len(samples)}: {'; '.join(samples[:3])}")
     for family in sorted(expect):
         if family not in loaded:
             errors.append(f"{label}: určené písmo „{family}“ se nenačetlo (document.fonts)")
@@ -137,13 +138,12 @@ def evaluate(label: str, a: dict, b: dict, failed: list[str], expect: set[str], 
     return errors
 
 
-def run(urls, expect, allow=(), widths=(360, 1440), schemes=("light", "dark"), out=None,
+def run(urls, expect, widths=(360, 1440), schemes=("light", "dark"), out=None,
         context_kwargs=None, setup=default_setup, wait_for=None, prepare=None, origins=()) -> list[str]:
     """Spustí kontrolu; vrátí seznam selhání (prázdný = PASS). prepare(page) může např. přepnout motiv."""
     from playwright.sync_api import sync_playwright
     expect_set = {e.strip().lower() for e in expect if e.strip()}
     own = tuple(o.strip().rstrip("/").lower() for o in origins if o.strip())
-    allow_set = {e.strip().lower() for e in allow if e.strip()}
     out_dir = pathlib.Path(out) if out else None
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -165,7 +165,7 @@ def run(urls, expect, allow=(), widths=(360, 1440), schemes=("light", "dark"), o
                             name = f"{slug}_{width}_{scheme}_{'nahradni' if block else 'pisma'}.png"
                             page.screenshot(path=str(out_dir / name), full_page=True)
                         ctx.close()
-                    found = evaluate(label, shots[False][0], shots[True][0], shots[False][1], expect_set, allow_set)
+                    found = evaluate(label, shots[False][0], shots[True][0], shots[False][1], expect_set)
                     print(("FAIL " if found else "OK   ") + label)
                     errors += found
         br.close()
@@ -176,7 +176,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("urls", nargs="+")
     parser.add_argument("--expect", required=True, help="určená písma, oddělená čárkou")
-    parser.add_argument("--allow", default="", help="další povolená písma (např. systémová pro kód)")
     parser.add_argument("--widths", default="360,1440")
     parser.add_argument("--schemes", default="light,dark")
     parser.add_argument("--out")
@@ -184,7 +183,9 @@ def main() -> int:
     parser.add_argument("--allow-origin", default="", help="vlastní CDN z faktů projektu, např. https://cdn.example.cz")
     parser.add_argument("--storage-state", help="přihlášená relace (Playwright storageState JSON)")
     args = parser.parse_args()
-    errors = run(args.urls, args.expect.split(","), args.allow.split(","),
+    if not args.expect.replace(",", "").strip():
+        parser.error("--expect je prázdné: každý web musí mít vlastní písmo (architektura-a-vykon.md, Fonty)")
+    errors = run(args.urls, args.expect.split(","),
                  [int(w) for w in args.widths.split(",")], args.schemes.split(","), args.out, wait_for=args.wait,
                  origins=args.allow_origin.split(","),
                  context_kwargs={"storage_state": args.storage_state} if args.storage_state else None)

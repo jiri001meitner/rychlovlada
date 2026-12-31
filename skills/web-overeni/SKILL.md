@@ -88,6 +88,26 @@ podle pravidel projektu.
   kroku vyslovila celý text, který stránka nabízí; výsledek platí jen pro
   Orcu v Chromiu.
 
+### Nezávislí recenzenti
+
+Platí pro každého recenzenta (značka, design, UX, SEO, čtenář …), kterého
+při ověření zadáváš.
+
+1. **Zadání má seznam oblastí, které recenzent musí posoudit všechny.**
+   U každé uvede verdikt a co konkrétně viděl. Značka a design vždy
+   nejméně: jméno a podtitul, znak, barvy, písma, ikony, kresby
+   a obrázky, sdílecí obrázek, rozvržení.
+1. **Recenzent značky a designer posuzují i samotný manuál značky,** nejen
+   soulad s ním: jsou jeho pravidla správná a odpovídají standardům?
+1. **Zadání nepředkládá rozhodnutí jako hotovou věc.** U každého uvede, zda
+   ho schválil uživatel (a kdy), nebo ho navrhl agent. Pravidlo zapsané
+   agentem se posuzuje jako každý jiný návrh.
+1. **Neúplnou zprávu zadavatel vrátí.** Porovnej ji se seznamem ze zadání.
+   Chybí-li oblast nebo je bez verdiktu, pošli ji témuž recenzentovi
+   k doplnění; mlčení není souhlas. Recenze platí, až je posouzené vše.
+   Nejde-li něco posoudit, recenzent napíše proč, zadavatel to ověří jinak
+   a do té doby je oblast NOT TESTED.
+
 ## 3. Zpráva
 
 Zprávu sestav podle oddílu „Zpráva“ v `overovani.md`: výsledek, nástroj
