@@ -99,7 +99,7 @@ metadata:
           - {glob: "**/*.astro", contains: "<img\\b|<picture\\b|<ResponsivePicture\\b"}
           - {glob: "**/*.html", contains: "<img\\b|<picture\\b"}
         commands: ['kontrola_medii\.py', 'check:medii']
-        message: "spusť kontrolu srcset/sizes, AVIF/WebP a předkomprese .zst/.br/.gz nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_medii.py)"
+        message: "spusť kontrolu srcset/sizes, AVIF s náhradou WebP a předkomprese .zst/.br/.gz nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_medii.py)"
       - paths:
           - {glob: "**/*.html", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.html.j2", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
@@ -363,7 +363,7 @@ python3 -I skills/web-uprava/scripts/kontrola_sitemapy.py dist
   ne v budoucnosti, hromadné časové razítko buildu/checkoutu, shodu
   `<lastmod>` s `dateModified` v JSON-LD a konzistenci `<sitemapindex>`.
 
-**Obrázky (`srcset`/`sizes`, AVIF/WebP) a předkomprese** (pravidla
+**Obrázky (AVIF s náhradou WebP, `srcset`/`sizes`) a předkomprese** (pravidla
 v `architektura-a-vykon.md` a `zakladni-pravidla.md`): po změně obrázků,
 šablon s `<img>`/`<picture>` nebo `postbuild` skriptů spusť nad sestaveným
 webem
@@ -372,9 +372,16 @@ webem
 python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
 ```
 
-- Hlídá, že každý rastrový `<img>` (mimo `.svg` a `data:`) má `srcset`
-  a `sizes` (přímo nebo v `<picture>`), moderní formát AVIF nebo WebP
-  a že každý komprimovatelný statický soubor (`html`, `css`, `js`, `svg`,
+- Hlídá, že každá bitmapa v `<img>` je v `<picture>` s AVIF jako prvním
+  zdrojem a WebP jako náhradou a má `srcset` a `sizes`, že pozadí v CSS
+  (soubory, `<style>`, `style="…"`) má AVIF i WebP v `image-set()` a že na
+  webu není žádný soubor JPEG, PNG ani GIF.
+- Hlídá, že AVIF i WebP mají v `srcset` stejné šířky, že je mezi nimi malá
+  velikost pro mobil (nejvýš 480 px) a že každý odkazovaný soubor existuje.
+- Porovná velikosti: AVIF, který není menší než WebP, je chyba (odeber ho).
+  Obrázek jen s WebP projde s `data-bez-avif` (v CSS `--bez-avif: 1`);
+  značku zapisuje sestavení po porovnání velikostí, ne člověk ručně.
+- Hlídá, že každý komprimovatelný statický soubor (`html`, `css`, `js`, `svg`,
   `json`, `xml`, `txt`, `webmanifest`, `map`, `ttf`/`otf`/`eot`) má vedle
   sebe varianty `.zst`, `.br` i `.gz` (přeskakuje už komprimované formáty
   jako `woff2`, `avif`, `webp` a soubory, které komprese nezmenší).
