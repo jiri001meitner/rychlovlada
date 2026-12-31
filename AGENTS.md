@@ -119,11 +119,11 @@ ______________________________________________________________________
 
 Web **nepoužívá `node_modules` za běhu**:
 
-- **Vendorované v `assets/vendor/`**: Bootstrap 5 SCSS a Clean Blog šablona.
-  Kompilují se do `assets/main.css` přes `_sass/styles.scss`.
-- **Z CDN (jsDelivr)**: Bootstrap JS a Font Awesome CSS
-  v `_includes/scripts.html` a `_includes/head.html` se **striktním SRI
-  hashem**.
+- **Vendorované v `assets/vendor/`**: Bootstrap 5 SCSS a Clean Blog šablona,
+  které se kompilují do `assets/main.css` přes `_sass/styles.scss`,
+  a Font Awesome (CSS i písma ikon).
+- **Z CDN (jsDelivr)**: jen Bootstrap JS v `_includes/scripts.html` se
+  **striktním SRI hashem**. Písma včetně ikon z CDN nesmí.
 - `package.json` slouží pouze jako záznam verzí.
 - **Vlastní skripty jsou v TypeScriptu** v `_ts/`; do `assets/*.js`
   (ignorováno gitem) je překládá `scripts/typescript/sestav.sh` v CI
@@ -187,6 +187,10 @@ Podle `~/weby/knowledge/standardy/fakta-projektu-sablona.md`, převzato
   UNKNOWN)
 - Hlavička CSP: UNKNOWN
 - Přesměrování spravuje Caddy: UNKNOWN
+- Určená písma: Lora (text), Open Sans (titulky, navigace), z `assets/fonts/`
+  (`_sass/_fonts.scss`); ikony Font Awesome z `assets/vendor/fontawesome/`.
+  Google Fonts a jiné cizí služby písem jsou zakázané (rozhodl uživatel
+  2026-12-31). Ověřuje `scripts/check.sh`
 - Schválené služby třetích stran: UNKNOWN
 - Analytika: UNKNOWN
 - Značky zástupného textu pro detekci při buildu: UNKNOWN

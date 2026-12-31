@@ -4,7 +4,7 @@
 #    a limit délky (scripts/agent_guard/guard_project_check.py, kopie z linuxadm),
 #  - překlad skriptů webu z TypeScriptu (_ts/ → assets/),
 #  - build webu Jekyllem do dočasného adresáře, llms-full.txt a kontrola llms.txt (jako CI),
-#    stálá poloha záhlaví mezi stránkami.
+#    písma z původu webu, původ zdrojů, přetékání a stálá poloha záhlaví.
 #
 #   scripts/check.sh          # změny proti HEAD
 #   scripts/check.sh --all    # celý repozitář (přehled dluhu)
@@ -22,8 +22,8 @@ main() {
   if [[ "${result}" -eq 0 ]]; then
     python3 -I "${root}/skills/web-uprava/scripts/llms_full.py" "${site}" || result=$?
     python3 -I "${root}/skills/web-uprava/scripts/kontrola_llms.py" "${site}" || result=$?
-    bash "${root}/skills/web-uprava/scripts/spust_kontroly.sh" "${site}" --jen-zahlavi \
-      --pages "/ /about.html /contact.html /sluzby.html /posts/" || result=$?
+    bash "${root}/skills/web-uprava/scripts/spust_kontroly.sh" "${site}" --expect "Lora,Open Sans" \
+      --pages "/ /about.html /contact.html /sluzby.html /posts/ /2025/09/04/v-patky-opet-pro-vas.html" || result=$?
   fi
   rm -rf -- "${site}"
   return "${result}"

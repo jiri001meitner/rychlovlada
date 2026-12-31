@@ -157,8 +157,10 @@ assets/main.scss
 1. **Žádné `node_modules` za běhu:** Produkční kód nepoužívá npm balíčky přímo.
 1. **Vendorované SCSS:** Bootstrap SCSS a Clean Blog leží přímo
    v `assets/vendor/`.
-1. **CDN s kontrolou integrity (SRI):** JavaScript Bootstrapu a Font Awesome se
-   načítají z jsDelivr s SHA-384 kontrolním hashem (`integrity="sha384-..."`).
+1. **Vlastní písma:** Lora a Open Sans (`assets/fonts/`) i ikony Font Awesome
+   (`assets/vendor/fontawesome/`) servíruje web sám.
+1. **CDN s kontrolou integrity (SRI):** JavaScript Bootstrapu se
+   načítá z jsDelivr s SHA-384 kontrolním hashem (`integrity="sha384-..."`).
 1. **Dart Sass:** Projekt používá `sass-embedded` a `jekyll-sass-converter 3.x`.
 
 ______________________________________________________________________

@@ -104,7 +104,9 @@ Web nepoužívá `node_modules` za běhu:
 
 - **Bootstrap 5 SCSS a Clean Blog** jsou vendorované v `assets/vendor/`.
 - **Kompilace SCSS:** Zajišťuje Dart Sass (`sass-embedded`).
-- **CDN knihovny:** Bootstrap JS a Font Awesome jsou odkazované z CDN se
+- **Písma a ikony:** Lora a Open Sans v `assets/fonts/`, Font Awesome
+  v `assets/vendor/fontawesome/`; web je servíruje sám.
+- **CDN knihovny:** jen Bootstrap JS je odkazovaný z CDN se
   striktním **SRI hashem** (Subresource Integrity).
 - Postup aktualizace knihoven popisuje
   [skill

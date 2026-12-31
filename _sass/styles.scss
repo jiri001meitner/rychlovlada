@@ -1,5 +1,6 @@
 // Import Core Clean Blog SCSS
 @use "../assets/vendor/startbootstrap-clean-blog/scss/styles.scss";
+@use "fonts";
 
 // Místo pro posuvník i na krátké stránce, jinak záhlaví mezi stránkami uskočí.
 html {

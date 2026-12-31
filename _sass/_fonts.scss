@@ -1,0 +1,54 @@
+// Písma webu (SIL OFL 1.1, licence v assets/fonts/), servíruje je web sám.
+// Lora není ořezaná na podmnožinu: licence jí vyhrazuje název.
+// Cesty jsou relativní k assets/main.css.
+@font-face {
+  font-family: "Lora";
+  src: url("fonts/lora-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lora";
+  src: url("fonts/lora-italic-400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("fonts/open-sans-300-800.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  src: url("fonts/open-sans-italic-300-800.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+// Náhrady jen do načtení souborů; mají metriky písem webu, aby se text neposunul.
+@font-face {
+  font-family: "Lora nahradni";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 103.8%;
+  ascent-override: 96.91%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Open Sans nahradni";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Roboto Bold");
+  font-weight: 700 800;
+  size-adjust: 107.1%;
+  ascent-override: 99.8%;
+  descent-override: 27.35%;
+  line-gap-override: 0%;
+}

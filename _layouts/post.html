@@ -37,12 +37,12 @@ layout: default
         <div class="clearfix">
 
           {% if page.previous.url %}
-          <a class="btn btn-primary float-start" href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.previous.title }}">&larr; Předchozí<span class="d-none d-md-inline">
+          <a class="btn btn-primary float-start" href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.previous.title }}"><span class="fas fa-arrow-left" aria-hidden="true"></span> Předchozí<span class="d-none d-md-inline">
               příspěvek</span></a>
           {% endif %}
           {% if page.next.url %}
           <a class="btn btn-primary float-end" href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ page.next.title }}">Novější<span class="d-none d-md-inline">
-              příspěvek</span> &rarr;</a>
+              příspěvek</span> <span class="fas fa-arrow-right" aria-hidden="true"></span></a>
           {% endif %}
 
         </div>

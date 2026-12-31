@@ -1,6 +1,6 @@
 ---
 name: aktualizace-frontend-knihoven
-description: Postup aktualizace vendorovaných knihoven (Bootstrap, Clean Blog) a CDN odkazů (JS, Font Awesome) včetně výpočtu SRI hashe.
+description: Postup aktualizace vendorovaných knihoven (Bootstrap, Clean Blog, Font Awesome) a CDN odkazu (Bootstrap JS) včetně výpočtu SRI hashe.
 metadata:
   guard:
     paths:
@@ -22,7 +22,7 @@ metadata:
 # Aktualizace frontendových knihoven
 
 Tento skill použij vždy, když se aktualizují závislosti Bootstrapu, šablony
-Clean Blog nebo externí CDN knihovny (Font Awesome, Bootstrap JS).
+Clean Blog, ikon Font Awesome nebo Bootstrap JS z CDN.
 
 ______________________________________________________________________
 
@@ -30,11 +30,11 @@ ______________________________________________________________________
 
 Web **nepoužívá `node_modules` za běhu.** Knihovny jsou na dvou místech:
 
-1. **Vendorované v `assets/vendor/`** — Bootstrap SCSS a šablona Clean Blog.
-   Kompilují se do `assets/main.css` přes `_sass/styles.scss`.
-1. **Z CDN (jsDelivr)** — Bootstrap JS a Font Awesome CSS, odkazované
-   z `_includes/scripts.html` a `_includes/head.html`, oba se **SRI hashem**
-   (Subresource Integrity).
+1. **Vendorované v `assets/vendor/`** — Bootstrap SCSS a šablona Clean Blog
+   (kompilují se do `assets/main.css` přes `_sass/styles.scss`) a Font
+   Awesome (hotové CSS a písma ikon, odkazované z `_includes/head.html`).
+1. **Z CDN (jsDelivr)** — jen Bootstrap JS, odkazovaný
+   z `_includes/scripts.html` se **SRI hashem** (Subresource Integrity).
 
 `package.json` uvádí balíčky pouze jako **záznam verzí**, nic se z něj za běhu
 nesestavuje. Pouhé `npm update` nestačí.
@@ -72,6 +72,15 @@ To aktualizuje `package.json`, `package-lock.json` a stáhne soubory do
     assets/vendor/startbootstrap-clean-blog/js/
   ```
 
+- Font Awesome (písma ikon musí jít z webu, ne z CDN):
+
+  ```bash
+  FA=node_modules/@fortawesome/fontawesome-free
+  cp "$FA/css/all.min.css" assets/vendor/fontawesome/css/
+  cp "$FA"/webfonts/*.woff2 assets/vendor/fontawesome/webfonts/
+  cp "$FA/LICENSE.txt" assets/vendor/fontawesome/
+  ```
+
 ### Krok 3: Oprava importu v Clean Blog SCSS
 
 V souboru `assets/vendor/startbootstrap-clean-blog/scss/styles.scss` musí import
@@ -84,10 +93,14 @@ Bootstrapu směřovat na relativní cestu:
 (Původní upstreamový import míří do `node_modules`, což Jekyll v `_sass`
 nenajde).
 
+Ve `scss/variables/_typography.scss` musí za `"Lora"` následovat
+`"Lora nahradni"` a za `"Open Sans"` `"Open Sans nahradni"` (náhrady
+s metrikami písem webu, `_sass/_fonts.scss`). Odkazy na Google Fonts ze
+šablony se nepřebírají.
+
 ### Krok 4: Přepočítání SRI hashe pro CDN
 
-Pokud se mění verze na CDN (v `_includes/scripts.html` nebo
-`_includes/head.html`):
+Pokud se mění verze na CDN (v `_includes/scripts.html`):
 
 1. Získej soubor (např. stažením z CDN nebo z `node_modules/`).
 1. Spočítej SHA-384 hash:
