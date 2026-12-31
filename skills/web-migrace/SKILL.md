@@ -50,6 +50,11 @@ značka, oznámení vyhledávačům). Tady je jen to, co přidává starý web.
    `file://` ani strojové popisky chybějících obrázků.
 1. Zásady ochrany údajů z WordPressu nepřebírej. Popisují komentáře,
    Gravatar a cookies, které statický web nemá.
+1. Barvy, písma (včetně licencí), loga, ikony a sdílecí obrázek ze starého
+   webu převezmi a popiš do `brand/` podle standardu `znacka.md`
+   (`brand-guidelines.md`, `tokens.json`, `logo/`, `fonts/`) a hlídej shodu
+   s CSS a kontrasty automatickým testem. Roztroušené hodnoty ze starého
+   motivu CMS v projektu nenechávej.
 
 ## 4. Kontrola
 

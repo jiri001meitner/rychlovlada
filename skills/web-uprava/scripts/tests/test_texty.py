@@ -12,11 +12,12 @@ from pathlib import Path
 GIT = shutil.which("git") or "git"
 BASH = shutil.which("bash") or "bash"
 SKRIPT = Path(__file__).resolve().parent.parent / "texty" / "spust_texty.sh"
-STRANKA = "---\nimport t from '../data/cs/web.json';\n---\n<h1>{t.nadpis}</h1>\n"
+STRANKA = "---\nimport t from '../data/cs/web';\n---\n<h1>{t.nadpis}</h1>\n"
 WEB: dict[str, str] = {
     "src/pages/index.astro": STRANKA,
     "src/data/kontakt.json": json.dumps({"name": "Jan Novák", "telefon": "+420 1"}),
-    "src/data/cs/web.json": json.dumps({"nadpis": "Vítejte", "stav": "{videt} z {celkem}"}),
+    "src/data/jazyky.ts": "export const LOCALES = ['cs', 'en'] as const;\n",
+    "src/data/cs/web.ts": "export const WEB = { nadpis: 'Vítejte', stav: '{videt} z {celkem}' };\n",
 }
 
 
@@ -103,19 +104,36 @@ class TestTexty(unittest.TestCase):
         self.nalez({"src/data/a.json": udaje}, "patří do složky jazyka", "--vse")
         volba = ("--vse", "--neprekladat", "popis")
         self.assertEqual(spust({"src/data/a.json": udaje}, *volba)[0], 0)
-        lepena = json.dumps({"nadpis": "Vítejte ", "stav": "{videt} z {celkem}"})
-        self.nalez({"src/data/cs/web.json": lepena}, "lepená věta")
-        useky = json.dumps({"p": ["Viz ", {"text": "zde"}, "."]})
-        self.assertEqual(spust({"src/data/cs/p.json": useky}, "--vse")[0], 0)
-        for preklad, hlaska in (
-            ({"nadpis": "Welcome"}, ".stav: chybí"),
-            ({"nadpis": "Welcome", "stav": "{videt}"}, ".stav: místa"),
+        web = "export const WEB = { nadpis: 'Welcome', stav: '%s' };\n"
+        for soubor, obsah, hlaska in (
+            ("cs/web.ts", "export const WEB = { nadpis: 'Vítejte ', stav: '{videt} z {celkem}' };", "lepená"),
+            ("en/web.ts", "export const WEB = { nadpis: 'Welcome' };", ".stav: chybí"),
+            ("en/web.ts", web % "{videt}", ".stav: místa"),
+            ("en/web.ts", web % "Of {celkem}, {videt}" + "function f() {}\n", "je výpočet"),
         ):
-            with self.subTest(preklad=preklad):
-                self.nalez({"src/data/en/web.json": json.dumps(preklad)}, hlaska)
-        spravne = json.dumps({"nadpis": "Welcome", "stav": "Of {celkem}, {videt}"})
-        kod, vystup = spust({"src/data/en/web.json": spravne}, "--vse")
+            with self.subTest(obsah=obsah):
+                self.nalez({f"src/data/{soubor}": obsah}, hlaska)
+        useky = "export const P = ['Viz ', { text: 'zde' }, '.'];"
+        self.assertEqual(spust({"src/data/cs/p.ts": useky}, "--vse")[0], 0)
+        kod, vystup = spust({"src/data/en/web.ts": web % "Of {celkem}, {videt}"}, "--vse")
         self.assertEqual(kod, 0, vystup)
+
+    def test_odkaz_na_udaj_jazyka(self) -> None:
+        """Údaj ve vlastním jazyce je totéž místo, jiný údaj ne."""
+        kod = "export const T = { t: `Tel. ${F.tel%s.cislo}` };\n"
+        web = {"src/data/cs/t.ts": kod % ".cs", "src/data/en/t.ts": kod % "['en']"}
+        shoda = {"src/data/en/web.ts": "export const WEB = { nadpis: 'W', stav: '{videt} {celkem}' };"}
+        vysledek, vystup = spust({**web, **shoda}, "--vse")
+        self.assertEqual(vysledek, 0, vystup)
+        self.nalez({**web, **shoda, "src/data/en/t.ts": kod % ".cs"}, ".t: místa", "--vse")
+
+    def test_vychozi_jazyk_a_format(self) -> None:
+        """Výchozí je první jazyk seznamu; texty v JSON a chybějící seznam jsou nález."""
+        seznam = {"src/data/jazyky.ts": "export const LOCALES = ['en', 'cs'] as const;"}
+        self.nalez(seznam, "chybí texty výchozího jazyka v src/data/en/", "--vse")
+        self.nalez({"src/data/cs/a.json": "{}"}, "patří do souboru .ts", "--vse")
+        bez = {"src/data/jazyky.ts": "export const JINE = 1;"}
+        self.assertEqual(spust(bez, "--vse")[0], 0)
 
     def test_bez_kodu(self) -> None:
         """Projekt bez šablon v `src/` je NOT TESTED, ne PASS."""

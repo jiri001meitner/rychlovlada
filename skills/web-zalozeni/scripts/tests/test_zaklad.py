@@ -18,6 +18,11 @@ VERIFY_ZAHLAVI = json.dumps({"scripts": {"verify": VERIFY.replace("check:pisma",
 PISMA = "- Určená písma: Archivo\n"
 SOUBORY = {
     "brand/brand-guidelines.md": "# Značka",
+    "brand/tokens.json": '{"name": "Web"}',
+    "brand/logo/symbol.svg": "<svg></svg>",
+    "brand/fonts/font.woff2": "data",
+    "brand/fonts/OFL.txt": "SIL OFL",
+    "src/data/brand.test.ts": "import t from '../../brand/tokens.json';",
     "AGENTS.md": "- Analytika: vlastní Matomo\n  bez cookies\n" + PISMA,
     "package.json": json.dumps({"scripts": {"verify": VERIFY}}),
     ".github/workflows/oznamit.yml": "on:\n  workflow_dispatch:\n# indexnow\n",
@@ -56,7 +61,7 @@ class TestZaklad(unittest.TestCase):
     def test_vynechane_veci(self) -> None:
         """Jedna chybějící věc = jeden popsaný nález."""
         for zmeny, hlaska in (
-            ({"brand/brand-guidelines.md": None}, "chybí brand"),
+            ({"brand/brand-guidelines.md": None}, "brand/brand-guidelines.md"),
             ({"AGENTS.md": "- Analytika: NONE\n" + PISMA, "dist/a.js": ""}, "web se neměří"),
             ({"AGENTS.md": "- Analytika: UNKNOWN\n" + PISMA}, "web se měří, ale fakt"),
             ({"AGENTS.md": "# nic\n" + PISMA}, "neuvádí fakt"),
@@ -124,7 +129,7 @@ class TestZaklad(unittest.TestCase):
             self.assertEqual(kod, 0, vystup)
 
     def test_texty_mimo_kod(self) -> None:
-        """Mírnější režim kontroly textů projde jen s rozhodnutím uživatele."""
+        """Kontrola textů musí hlídat celý web."""
         prikaz = "bash skills/web-uprava/scripts/texty/spust_texty.sh ."
 
         def balik(volba: str) -> str:
@@ -134,9 +139,6 @@ class TestZaklad(unittest.TestCase):
         kod, vystup = spust({"package.json": balik("")})
         self.assertEqual(kod, 1, vystup)
         self.assertIn("check:texty nemá --vse", vystup)
-        fakta = SOUBORY["AGENTS.md"]
-        fakt = "- Texty mimo kód a přeložitelné: převod odložen\n  (rozhodl uživatel 2027-01-02)\n"
-        self.assertEqual(spust({"package.json": balik(""), "AGENTS.md": fakta + fakt})[0], 0)
 
     def test_nemerit_smi_jen_uzivatel(self) -> None:
         """NONE se zapsaným rozhodnutím uživatele projde."""

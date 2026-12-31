@@ -8,7 +8,7 @@ const LIDSKE = new Set([
   'data-lightbox-alt', 'ogImageAlt', 'nazev', 'popis', 'popisek', 'creditText',
 ]);
 /** Atributy se strojovou hodnotou; `name` je tu klíč a `data-posun-x` důvod pro kontrolu přetékání. */
-const STROJOVE = new Set(['class', 'class:list', 'sizes', 'content', 'media', 'type', 'name', 'property', 'viewBox', 'points', 'rel', 'id', 'data-posun-x']);
+const STROJOVE = new Set(['class', 'class:list', 'sizes', 'content', 'media', 'type', 'name', 'property', 'viewBox', 'points', 'rel', 'id', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'data-posun-x']);
 const VYBER = /^(querySelector(All)?|closest|matches|getElementById)$/;
 
 /** Vlastnosti prvku, kterými skript mění text na stránce. */

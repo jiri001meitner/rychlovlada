@@ -14,8 +14,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-uprava" / "scripts"))
 import externi_odkazy  # pylint: disable=wrong-import-position
+import kontrola_znacky  # pylint: disable=wrong-import-position
 
 STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
 KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka", "texty")
@@ -35,9 +37,7 @@ def text(cesta: Path) -> str:
 
 def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
     """Nálezy ve zdrojích projektu."""
-    nalezy: list[str] = []
-    if not (koren / "brand" / "brand-guidelines.md").is_file():
-        nalezy.append("chybí brand/brand-guidelines.md")
+    nalezy: list[str] = kontrola_znacky.nalezy(koren)
     fakta = re.search(r"^- Analytika[^\n]*(?:\n  [^\n]*)*", text(koren / "AGENTS.md"), re.MULTILINE)
     if not fakta:
         nalezy.append("AGENTS.md neuvádí fakt „Analytika“")
@@ -78,21 +78,11 @@ def kontrola_pisem(koren: Path) -> list[str]:
 
 
 def kontrola_textu(koren: Path) -> list[str]:
-    """Texty se hlídají na celém webu; odložit převod staršího webu smí jen uživatel."""
+    """Texty se hlídají na celém webu, ne jen v nových změnách."""
     skripty = json.loads(text(koren / "package.json") or "{}").get("scripts", {})
     prikaz = skripty.get("check:texty", "")
-    if not prikaz:
-        return []  # chybějící krok hlásí kontrola „verify“
-    fakt = re.search(
-        r"^- Texty mimo kód[^\n]*(?:\n  [^\n]*)*", text(koren / "AGENTS.md"), re.MULTILINE
-    )
-    if "--vse" in prikaz or (fakt and "odložen" in fakt[0] and "uživatel" in fakt[0]):
-        return []
-    nalez = (
-        "check:texty nemá --vse a AGENTS.md (fakt „Texty mimo kód“) neuvádí,"
-        " že převod odložil uživatel"
-    )
-    return [nalez]
+    # Chybějící krok hlásí kontrola „verify“.
+    return ["check:texty nemá --vse"] if prikaz and "--vse" not in prikaz else []
 
 
 def kontrola_adres(koren: Path) -> list[str]:

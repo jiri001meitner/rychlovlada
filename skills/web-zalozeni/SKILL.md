@@ -53,12 +53,12 @@ v `soukromi-a-pravo-cz.md`.
 - Zaveď SSOT pro obchodní údaje a generuj z něj navigaci, metadata,
   strukturovaná data a případné `llms.txt`.
 - **Texty připrav pro překlad hned**, i když web začíná v jednom jazyce
-  (oddíl „Oddělení dat, logiky a vzhledu“ v `architektura-a-vykon.md`):
+  (`vicejazycnost.md`):
   společné údaje v `src/data/`, texty v `src/data/<jazyk>/` pod stejnými
   klíči, spojuje je jediný modul v `src/lib/`, šablony a skripty texty
-  neobsahují. Vzor je `galerie.meitner.cz` (`src/lib/data.ts`,
-  `src/components/Vzor.astro` pro prvek uvnitř věty), web s mnoha jazyky
-  `mordecAI`. Dodatečný převod je mnohem dražší.
+  neobsahují. Vzor je `mordecAI` (`src/data/jazyky.ts`, `src/data/types.ts`),
+  pro prvek uvnitř věty `galerie.meitner.cz` (`src/components/Vzor.astro`).
+  Na výchozí jazyk se zeptej uživatele. Dodatečný převod je mnohem dražší.
 - Zaveď detekci nevyřešených zástupných údajů při produkčním buildu
   (validace povinných polí SSOT; značky zástupného textu zapiš do faktů
   projektu). Pravidla detekce jsou v `overovani.md`.
@@ -94,8 +94,11 @@ chyběly, přestože jejich testy prošly.
    Ověř v prohlížeči s touto CSP a zachyceným odesláním.
 1. **Zásady ochrany údajů** piš podle skutečného provozu (logy, Matomo,
    IP adresy), ne ze šablony. Na správce údajů a kontakt se zeptej.
-1. **Značka:** chybí-li `brand/`, vytvoř ji (pravidla, tokeny, znak, ikony,
-   sdílecí obrázek) a shodu s CSS hlídej testem.
+1. **Značka:** chybí-li `brand/`, vytvoř ji podle standardu `znacka.md`
+   (povinné jádro: `brand-guidelines.md`, `tokens.json`, `logo/`, `fonts/`
+   včetně licencí písem) a přidej automatický test shody s CSS a kontrastů
+   WCAG 2.2 AA. Úplnost `brand/` hlídá `check:zaklad`
+   (`kontrola_zakladu.py` / `kontrola_znacky.py`).
 1. **Písmo** měj v jednom souboru. Rozdělené na základní a české znaky se
    na pomalé lince načte zčásti a písma se smíchají uvnitř slova.
 1. **Oznámení vyhledávačům** spouští `scripts/vydat.sh` sám po přepnutí

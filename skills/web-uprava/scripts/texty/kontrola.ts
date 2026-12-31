@@ -5,7 +5,7 @@
  *   spust_texty.sh <projekt>          jen texty, které v kódu přibyly proti pushnutému stavu
  *   spust_texty.sh <projekt> --vse    celý web: nové, migrované a převedené weby
  *
- *   --jazyk cs                výchozí jazyk (složka `src/data/<jazyk>/`)
+ *   --jazyk cs                výchozí jazyk; bez volby první v `LOCALES` v `src/data/jazyky.ts`
  *   --neprekladat title,label klíče společných údajů, které se nepřekládají (navíc k výchozím)
  *   --volne titulky           klíče, které si každý jazyk člení sám
  *
@@ -15,12 +15,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { lepeneTexty, rozdily, textyVUdajich } from './preklady.ts';
+import { nactiTs, vychoziJazyk } from './texty-ts.ts';
 import { textyVKodu, type Nalez } from './texty-v-kodu.ts';
 import { git, pridane, type NalezSouboru } from './zmeny.ts';
 
 const DATA = path.join('src', 'data');
 const KOD = /^src\/.+\.(astro|[jt]sx?)$/;
-const MIMO = /^src\/data\/|\.(test|spec|d)\.ts$/;
+/** Typografická pravidla jazyků (`src/lib/typografie*.ts`) obsahují zkratky, ne texty webu. */
+const MIMO = /^src\/data\/|^src\/lib\/typografie|\.(test|spec|d)\.ts$/;
 const NEUMI = /^src\/.+\.(vue|svelte|njk|liquid|html)$/;
 const JAZYK = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i;
 /** Vlastní jména a adresa. */
@@ -30,15 +32,17 @@ const { values: volby, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     vse: { type: 'boolean', default: false },
-    jazyk: { type: 'string', default: 'cs' },
+    jazyk: { type: 'string' },
     neprekladat: { type: 'string', default: '' },
     volne: { type: 'string', default: '' },
   },
 });
 const koren = path.resolve(positionals[0] ?? '.');
 const seznam = (hodnota: string): string[] => hodnota.split(',').filter(Boolean);
-const nacti = (soubor: string): unknown => JSON.parse(fs.readFileSync(path.join(koren, DATA, soubor), 'utf8'));
-const jsony = (slozka: string): string[] => fs.readdirSync(path.join(koren, DATA, slozka)).filter((s) => s.endsWith('.json')).toSorted();
+const cti = (soubor: string): string => fs.readFileSync(path.join(koren, DATA, soubor), 'utf8');
+const nacti = (soubor: string): unknown => (soubor.endsWith('.ts') ? nactiTs(cti(soubor), path.dirname(soubor)).data : JSON.parse(cti(soubor)));
+const data = (slozka: string, pripona: RegExp): string[] => fs.readdirSync(path.join(koren, DATA, slozka)).filter((s) => pripona.test(s) && !MIMO.test(s)).toSorted();
+const TEXTY = /\.(json|ts)$/;
 
 const varovani: string[] = [];
 function hledej(soubor: string, kod: string): Nalez[] {
@@ -51,27 +55,35 @@ function hledej(soubor: string, kod: string): Nalez[] {
   }
 }
 
-/** Údaje a složky jazyků ve formátu JSON; texty v `.ts` hlídají typy a testy projektu. */
+/** Společné údaje (JSON) a složky jazyků; tvar textů v `.ts` hlídají navíc typy projektu. */
 function kontrolaDat(): string[] {
   if (!fs.existsSync(path.join(koren, DATA))) return volby.vse ? ['chybí src/data/'] : [];
   const jazyky = fs.readdirSync(path.join(koren, DATA), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && JAZYK.test(d.name) && jsony(d.name).length > 0)
+    .filter((d) => d.isDirectory() && JAZYK.test(d.name) && data(d.name, TEXTY).length > 0)
     .map((d) => d.name);
   const nalezy: string[] = [];
+  const seznamJazyku = fs.existsSync(path.join(koren, DATA, 'jazyky.ts'));
+  const vychozi = volby.jazyk ?? (seznamJazyku ? vychoziJazyk(cti('jazyky.ts')) : undefined) ?? 'cs';
   if (volby.vse) {
-    if (!jazyky.includes(volby.jazyk)) nalezy.push(`chybí texty výchozího jazyka v src/data/${volby.jazyk}/`);
+    if (!seznamJazyku) nalezy.push('chybí seznam jazyků src/data/jazyky.ts');
+    if (!jazyky.includes(vychozi)) nalezy.push(`chybí texty výchozího jazyka v src/data/${vychozi}/`);
     const neprekladat = new Set([...JMENA, ...seznam(volby.neprekladat)]);
-    for (const s of jsony('')) nalezy.push(...textyVUdajich(nacti(s), neprekladat).map((n) => `src/data/${s}${n} patří do složky jazyka`));
+    for (const s of data('', /\.json$/)) nalezy.push(...textyVUdajich(nacti(s), neprekladat).map((n) => `src/data/${s}${n} patří do složky jazyka`));
   }
-  const vzory = jazyky.includes(volby.jazyk) ? jsony(volby.jazyk) : [];
+  const vzory = jazyky.includes(vychozi) ? data(vychozi, TEXTY) : [];
   const volne = new Set(seznam(volby.volne));
   for (const jazyk of jazyky) {
-    const soubory = jsony(jazyk);
+    const soubory = data(jazyk, TEXTY);
+    for (const s of soubory) {
+      const kde = `src/data/${jazyk}/${s}`;
+      if (s.endsWith('.ts')) nalezy.push(...nactiTs(cti(`${jazyk}/${s}`)).vypocty.map((v) => `${kde}${v} je výpočet, v textech smí být jen hodnoty`));
+      else if (volby.vse) nalezy.push(`${kde}: texty jazyka patří do souboru .ts`);
+    }
     for (const s of soubory) nalezy.push(...lepeneTexty(nacti(`${jazyk}/${s}`)).map((n) => `src/data/${jazyk}/${s}${n} je prázdný nebo má na kraji mezeru (lepená věta)`));
     if (vzory.length === 0) continue;
     for (const s of new Set([...vzory, ...soubory])) {
       if (!vzory.includes(s) || !soubory.includes(s)) nalezy.push(`src/data/${jazyk}/${s}: soubor není ve všech jazycích`);
-      else nalezy.push(...rozdily(nacti(`${volby.jazyk}/${s}`), nacti(`${jazyk}/${s}`), volne).map((n) => `src/data/${jazyk}/${s}${n}`));
+      else nalezy.push(...rozdily(nacti(`${vychozi}/${s}`), nacti(`${jazyk}/${s}`), volne).map((n) => `src/data/${jazyk}/${s}${n}`));
     }
   }
   return nalezy;

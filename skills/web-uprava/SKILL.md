@@ -17,6 +17,10 @@ metadata:
       - "**/*.njk"
       - "**/*.liquid"
       - "**/src/data/**/*.json"
+      - "**/brand/tokens.json"
+      - "**/brand/brand-guidelines.md"
+      - "**/brand/logo/**"
+      - "**/brand/fonts/**"
       - "**/*.woff2"
       - "**/*.woff"
       - "**/*.ttf"
@@ -89,6 +93,13 @@ metadata:
         commands: ['spust_texty\.sh', 'check:texty']
         message: "spusť kontrolu, že texty jsou v datech a jdou přeložit (skill web-uprava, oddíl 4: texty/spust_texty.sh, npm run check:texty)"
       - paths:
+          - "**/brand/tokens.json"
+          - "**/brand/brand-guidelines.md"
+          - "**/brand/logo/**"
+          - "**/brand/fonts/**"
+        commands: ['kontrola_znacky\.py', 'kontrola_zakladu\.py', 'check:zaklad']
+        message: "spusť kontrolu značky a tokenů (standard znacka.md: kontrola_znacky.py, kontrola_zakladu.py nebo npm run check:zaklad)"
+      - paths:
           - "**/llms.txt.ts"
           - "**/llms.txt"
           - "**/robots.txt.ts"
@@ -152,9 +163,12 @@ infrastruktury, umístění SSOT, CSP, jazyk a příkazy.
   (kázeň změn v `zakladni-pravidla.md`).
 - Text pro návštěvníka nepiš do šablony ani skriptu, ale do dat jazyka,
   a to tak, aby šel přeložit: celá věta s pojmenovanými místy, žádné lepení
-  z kousků (oddíl Přeložitelnost v `architektura-a-vykon.md`). Upravuješ-li
+  z kousků (`vicejazycnost.md`). Upravuješ-li
   starší text, který je ještě v šabloně, přesuň ho při tom do dat. Má-li web
   víc jazyků, změň text ve všech.
+- Měníš-li barvy, písma, loga, ikony nebo sdílecí obrázek, nejdřív uprav
+  zdroj v `brand/` (standard `znacka.md`), pak synchronizuj odvozené
+  soubory a spusť test shody s CSS i kontrastů.
 - Obchodní údaje ber jen ze SSOT. Chybějící údaj nahlas, nevymýšlej ho.
 - Infrastrukturu (Caddy, hlavičky, přesměrování) měň jen tam, kde to
   dovolují fakta projektu a hranice infrastruktury.
@@ -266,13 +280,13 @@ bash skills/web-uprava/scripts/texty/spust_texty.sh . --vse  # celý web
 ```
 
 - Bez `--vse` hlásí jen texty, které v kódu přibyly proti pushnutému stavu,
-  takže starší dluh práci nezastaví. Nový, migrovaný a převedený web má
-  v `check:texty` vždy `--vse`; bez něj musí mít ve faktech projektu zapsané,
-  že převod uživatel odložil (hlídá `check:zaklad`).
-- `--vse` navíc hlídá, že společné údaje `src/data/*.json` neobsahují texty
-  a že existuje složka výchozího jazyka (`--jazyk`, výchozí `cs`).
-- Vždy hlídá věty lepené z kousků (mezera na kraji textu) a u více jazyků
-  stejné soubory, klíče a místa `{klíč}`.
+  hodí se během převodu. V `check:texty` MUSÍ být u každého webu `--vse`
+  (hlídá `check:zaklad`), převod starších textů se neodkládá.
+- `--vse` navíc hlídá, že společné údaje `src/data/*.json` neobsahují texty,
+  že existuje seznam `src/data/jazyky.ts` a složka výchozího jazyka (první
+  v `LOCALES`) a že texty jazyků jsou v `.ts`.
+- Vždy hlídá výpočty v souborech s texty, věty lepené z kousků (mezera na
+  kraji textu) a u více jazyků stejné soubory, klíče a místa `{klíč}`.
 - `--neprekladat title,label` jmenuje klíče s údaji, které se nepřekládají
   (názvy citovaných článků), `--volne titulky` klíče, které si jazyk člení
   sám. Text tím neschovávej.
