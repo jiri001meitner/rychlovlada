@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Kontrola oddělení textů od kódu a přeložitelnosti (skill web-uprava); verze ověřuj skillem aktualni-verze",
+  "devDependencies": {
+    "@typescript/typescript6": "6.0.2"
+  }
+}

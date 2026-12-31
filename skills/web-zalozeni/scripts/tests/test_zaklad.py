@@ -12,7 +12,7 @@ from pathlib import Path
 SKRIPT = Path(__file__).resolve().parent.parent / "kontrola_zakladu.py"
 VERIFY = " && ".join(
     f"npm run check:{k}"
-    for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
+    for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka", "texty")
 )
 VERIFY_ZAHLAVI = json.dumps({"scripts": {"verify": VERIFY.replace("check:pisma", "check:zahlavi")}})
 PISMA = "- Určená písma: Archivo\n"
@@ -122,6 +122,21 @@ class TestZaklad(unittest.TestCase):
         for krok in ("check:pisma", "verify"):
             kod, vystup = spust({"scripts/nasadit.sh": f"npm run {krok}\n"})
             self.assertEqual(kod, 0, vystup)
+
+    def test_texty_mimo_kod(self) -> None:
+        """Mírnější režim kontroly textů projde jen s rozhodnutím uživatele."""
+        prikaz = "bash skills/web-uprava/scripts/texty/spust_texty.sh ."
+
+        def balik(volba: str) -> str:
+            return json.dumps({"scripts": {"verify": VERIFY, "check:texty": prikaz + volba}})
+
+        self.assertEqual(spust({"package.json": balik(" --vse")})[0], 0)
+        kod, vystup = spust({"package.json": balik("")})
+        self.assertEqual(kod, 1, vystup)
+        self.assertIn("check:texty nemá --vse", vystup)
+        fakta = SOUBORY["AGENTS.md"]
+        fakt = "- Texty mimo kód a přeložitelné: převod odložen\n  (rozhodl uživatel 2027-01-02)\n"
+        self.assertEqual(spust({"package.json": balik(""), "AGENTS.md": fakta + fakt})[0], 0)
 
     def test_nemerit_smi_jen_uzivatel(self) -> None:
         """NONE se zapsaným rozhodnutím uživatele projde."""

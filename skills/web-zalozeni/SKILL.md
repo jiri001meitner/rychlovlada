@@ -52,6 +52,13 @@ v `soukromi-a-pravo-cz.md`.
   uživateli s důvodem.
 - Zaveď SSOT pro obchodní údaje a generuj z něj navigaci, metadata,
   strukturovaná data a případné `llms.txt`.
+- **Texty připrav pro překlad hned**, i když web začíná v jednom jazyce
+  (oddíl „Oddělení dat, logiky a vzhledu“ v `architektura-a-vykon.md`):
+  společné údaje v `src/data/`, texty v `src/data/<jazyk>/` pod stejnými
+  klíči, spojuje je jediný modul v `src/lib/`, šablony a skripty texty
+  neobsahují. Vzor je `galerie.meitner.cz` (`src/lib/data.ts`,
+  `src/components/Vzor.astro` pro prvek uvnitř věty), web s mnoha jazyky
+  `mordecAI`. Dodatečný převod je mnohem dražší.
 - Zaveď detekci nevyřešených zástupných údajů při produkčním buildu
   (validace povinných polí SSOT; značky zástupného textu zapiš do faktů
   projektu). Pravidla detekce jsou v `overovani.md`.
@@ -61,6 +68,10 @@ v `soukromi-a-pravo-cz.md`.
 Připrav nástroje pro úplný protokol z `overovani.md` jen v rozsahu, který
 projekt potřebuje, a příkazy zapiš do faktů projektu. Nepřidávej
 závislosti, které by duplikovaly existující nástroje.
+
+Od první stránky zařaď do `verify` a CI `check:texty` v plném režimu
+(skill `web-uprava`, oddíl 4):
+`bash skills/web-uprava/scripts/texty/spust_texty.sh . --vse`.
 
 Každý web má vlastní písma ze souborů, které sám posílá. Zařaď
 `check:pisma` (skill `web-uprava`, oddíl 4) do `verify` i do

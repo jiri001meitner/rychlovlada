@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-uprava" / "scr
 import externi_odkazy  # pylint: disable=wrong-import-position
 
 STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
-KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka")
+KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka", "texty")
 # Věty z výchozího textu WordPressu; samotné „Gravatar“ smí stát i ve větě „nepoužíváme“.
 WP_ZASADY = re.compile(
     r"návštěvníci přidají komentář|zásady[^.]{0,40}služby Gravatar|nahráváte obrázky"
@@ -59,7 +59,7 @@ def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
     ]
     if chybi:
         nalezy.append("ve „verify“ chybí check:" + ", check:".join(chybi))
-    nalezy += kontrola_pisem(koren)
+    nalezy += kontrola_pisem(koren) + kontrola_textu(koren)
     return nalezy + (kontrola_adres(koren) if migrace else []) + kontrola_oznameni(koren)
 
 
@@ -75,6 +75,24 @@ def kontrola_pisem(koren: Path) -> list[str]:
     if nasazeni.is_file() and not re.search(r"npm run (?:verify|check:pisma)\b", prikazy):
         nalezy.append("scripts/nasadit.sh před nahráním nespouští npm run check:pisma")
     return nalezy
+
+
+def kontrola_textu(koren: Path) -> list[str]:
+    """Texty se hlídají na celém webu; odložit převod staršího webu smí jen uživatel."""
+    skripty = json.loads(text(koren / "package.json") or "{}").get("scripts", {})
+    prikaz = skripty.get("check:texty", "")
+    if not prikaz:
+        return []  # chybějící krok hlásí kontrola „verify“
+    fakt = re.search(
+        r"^- Texty mimo kód[^\n]*(?:\n  [^\n]*)*", text(koren / "AGENTS.md"), re.MULTILINE
+    )
+    if "--vse" in prikaz or (fakt and "odložen" in fakt[0] and "uživatel" in fakt[0]):
+        return []
+    nalez = (
+        "check:texty nemá --vse a AGENTS.md (fakt „Texty mimo kód“) neuvádí,"
+        " že převod odložil uživatel"
+    )
+    return [nalez]
 
 
 def kontrola_adres(koren: Path) -> list[str]:

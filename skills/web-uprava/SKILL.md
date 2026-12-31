@@ -16,6 +16,7 @@ metadata:
       - "**/*.svelte"
       - "**/*.njk"
       - "**/*.liquid"
+      - "**/src/data/**/*.json"
       - "**/*.woff2"
       - "**/*.woff"
       - "**/*.ttf"
@@ -80,6 +81,14 @@ metadata:
         commands: ['spust_rozdeleni\.sh', 'kontrola_rozdeleni\.py', '\brozdeleni\.py\b', 'check:rozdeleni']
         message: "spusť kontrolu, že stránka načítá jen své CSS a JS (skill web-uprava, oddíl 4: spust_rozdeleni.sh nad sestaveným webem, npm run check:rozdeleni, u vpn-manageru rozdeleni.py)"
       - paths:
+          - "**/src/**/*.astro"
+          - "**/src/**/*.tsx"
+          - "**/src/**/*.jsx"
+          - "**/src/**/*.ts"
+          - "**/src/data/**/*.json"
+        commands: ['spust_texty\.sh', 'check:texty']
+        message: "spusť kontrolu, že texty jsou v datech a jdou přeložit (skill web-uprava, oddíl 4: texty/spust_texty.sh, npm run check:texty)"
+      - paths:
           - "**/llms.txt.ts"
           - "**/llms.txt"
           - "**/robots.txt.ts"
@@ -141,6 +150,11 @@ infrastruktury, umístění SSOT, CSP, jazyk a příkazy.
 
 - Než začneš, projdi existující komponenty, tokeny a konvence projektu
   (kázeň změn v `zakladni-pravidla.md`).
+- Text pro návštěvníka nepiš do šablony ani skriptu, ale do dat jazyka,
+  a to tak, aby šel přeložit: celá věta s pojmenovanými místy, žádné lepení
+  z kousků (oddíl Přeložitelnost v `architektura-a-vykon.md`). Upravuješ-li
+  starší text, který je ještě v šabloně, přesuň ho při tom do dat. Má-li web
+  víc jazyků, změň text ve všech.
 - Obchodní údaje ber jen ze SSOT. Chybějící údaj nahlas, nevymýšlej ho.
 - Infrastrukturu (Caddy, hlavičky, přesměrování) měň jen tam, kde to
   dovolují fakta projektu a hranice infrastruktury.
@@ -242,6 +256,31 @@ bash skills/web-uprava/scripts/stylelint/spust_stylelint.sh \
   je povinný vždy: zhoršení se řeší přepracováním kódu tak, aby výsledek
   byl lepší a zároveň správně zapsaný, nikdy návratem ke starému zápisu
   (`px`). Rozdíl jen v líně načtených obrázcích nebo animaci není změna.
+
+**Texty v datech a přeložitelné** (pravidla v `architektura-a-vykon.md`,
+Oddělení dat, logiky a vzhledu): po změně šablony, skriptu nebo dat spusť
+
+```bash
+bash skills/web-uprava/scripts/texty/spust_texty.sh .        # jen přidané
+bash skills/web-uprava/scripts/texty/spust_texty.sh . --vse  # celý web
+```
+
+- Bez `--vse` hlásí jen texty, které v kódu přibyly proti pushnutému stavu,
+  takže starší dluh práci nezastaví. Nový, migrovaný a převedený web má
+  v `check:texty` vždy `--vse`; bez něj musí mít ve faktech projektu zapsané,
+  že převod uživatel odložil (hlídá `check:zaklad`).
+- `--vse` navíc hlídá, že společné údaje `src/data/*.json` neobsahují texty
+  a že existuje složka výchozího jazyka (`--jazyk`, výchozí `cs`).
+- Vždy hlídá věty lepené z kousků (mezera na kraji textu) a u více jazyků
+  stejné soubory, klíče a místa `{klíč}`.
+- `--neprekladat title,label` jmenuje klíče s údaji, které se nepřekládají
+  (názvy citovaných článků), `--volne titulky` klíče, které si jazyk člení
+  sám. Text tím neschovávej.
+- Nepozná větu složenou v kódu z celých slov, rozhodování podle textu,
+  tvary podle počtu ani význam překladu: to ověř čtením.
+- Jiné šablony než Astro a JSX (Jekyll, Jinja2, Vue) neumí, tam platí
+  pravidlo stejně a ověřuje se čtením (NOT TESTED).
+- **V testech projektu** jako `npm run check:texty` ve `verify` a v CI.
 
 **CSS a JS jen tam, kde jsou potřeba** (pravidlo v
 `architektura-a-vykon.md`, Vykreslování a JavaScript): po změně stylů,

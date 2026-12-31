@@ -4,7 +4,8 @@
 #   scripts/typescript/tsc.sh -p <tsconfig.json> [další volby tsc]
 #
 # Balíky se instalují jednou do ${XDG_CACHE_HOME:-~/.cache}/linuxadm podle
-# otisku zámku. Typy Node (@types/node) se hledají tamtéž (--typeRoots).
+# otisku zámku. Typy Node (@types/node) i samotného balíku typescript se
+# hledají tamtéž (--typeRoots).
 set -Eeuo pipefail
 
 main() {
@@ -20,7 +21,7 @@ main() {
     rm -rf -- "$dir"
     mv -- "$dir.tmp" "$dir"
   fi
-  "$dir/node_modules/.bin/tsc" --typeRoots "$dir/node_modules/@types" "$@"
+  "$dir/node_modules/.bin/tsc" --typeRoots "$dir/node_modules/@types,$dir/node_modules" "$@"
 }
 
 main "$@"

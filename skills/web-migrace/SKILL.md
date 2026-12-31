@@ -39,6 +39,13 @@ značka, oznámení vyhledávačům). Tady je jen to, co přidává starý web.
 
 1. Odkazy v článcích strojově ověř. Upoutávku, jejíž cíl zanikl, navrhni
    uživateli k vyřazení, sám ji neodebírej.
+1. Obsah a texty rozhraní převáděj rovnou do dat jazyka
+   (`src/data/<jazyk>/`), ne do šablon, a věty rozdělené v CMS na kousky
+   slož zpět do celých (skill `web-uprava`, oddíl 4, `check:texty` s `--vse`).
+   Články z CMS jsou obsah jazyka, i s HTML: nech je ve vlastních souborech,
+   mimo společné údaje. Znění textů se převodem nemění.
+1. U převzatého webu, který migroval jiný agent, spusť totéž a nalezené
+   texty v šablonách přesuň před prvním vydáním.
 1. V sestaveném webu nesmí zůstat titulky uříznuté na „…“, odkazy
    `file://` ani strojové popisky chybějících obrázků.
 1. Zásady ochrany údajů z WordPressu nepřebírej. Popisují komentáře,
