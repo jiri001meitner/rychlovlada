@@ -95,6 +95,23 @@ class TestKontrolaMedii(unittest.TestCase):
             _, _, errs = mod.check_dist(dist, precompressed=False)
             self.assertEqual(len(errs), 2)
 
+    def test_png_only_as_site_icon(self) -> None:
+        """PNG projde jen jako ikona ze stránky nebo manifestu, jinde a v JPEG ne."""
+        with tempfile.TemporaryDirectory() as tmp:
+            dist = Path(tmp)
+            for name in ("touch.png", "i-192.png", "foto.png", "ikona.jpg"):
+                (dist / name).write_bytes(b"x")
+            (dist / "index.html").write_text(
+                '<link rel="apple-touch-icon" href="/touch.png"><link rel="icon" href="/ikona.jpg">',
+                "utf-8",
+            )
+            (dist / "site.webmanifest").write_text('{"icons": [{"src": "/i-192.png"}]}', "utf-8")
+            errs = "\n".join(mod.check_dist(dist, precompressed=False)[2])
+            self.assertIn("foto.png", errs)
+            self.assertIn("ikona.jpg", errs)
+            self.assertNotIn("touch.png", errs)
+            self.assertNotIn("i-192.png", errs)
+
     def test_fail_missing_sidecars_skips_tiny_and_binary(self) -> None:
         """Nahlásí chybějící `.zst`/`.br`, přeskočí malé a binární soubory."""
         with tempfile.TemporaryDirectory() as tmp:

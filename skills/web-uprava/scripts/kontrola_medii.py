@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bitmapy_html as bitmapy
+from ikony_html import png_icons
 from komprese_obsah import neshody
 
 COMPRESS_EXT = frozenset(
@@ -57,7 +58,9 @@ def _check_images(dist: Path) -> tuple[int, list[str]]:
                 seen_issues.setdefault(
                     f"{bitmapy.css_pairs(block)[0][0]}: {bitmapy.BIGGER}", set()
                 ).add(rel)
-    for path in sorted(p for p in dist.rglob("*") if p.suffix.lower() in OLD_BITMAP_EXT):
+    old = {p for p in dist.rglob("*") if p.suffix.lower() in OLD_BITMAP_EXT}
+    icons = png_icons(dist)
+    for path in sorted(p for p in old if p.resolve() not in icons):
         chyby.append(f"soubor {path.relative_to(dist).as_posix()}: {bitmapy.RULE}")
     for key in sorted(seen_issues):
         pages = sorted(seen_issues[key])

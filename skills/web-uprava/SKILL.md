@@ -375,7 +375,8 @@ python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
 - Hlídá, že každá bitmapa v `<img>` je v `<picture>` s AVIF jako prvním
   zdrojem a WebP jako náhradou a má `srcset` a `sizes`, že pozadí v CSS
   (soubory, `<style>`, `style="…"`) má AVIF i WebP v `image-set()` a že na
-  webu není žádný soubor JPEG, PNG ani GIF.
+  webu není žádný soubor JPEG, PNG ani GIF kromě ikon webu v PNG
+  (`rel="icon"`, `apple-touch-icon`, manifest).
 - Hlídá, že AVIF i WebP mají v `srcset` stejné šířky, že je mezi nimi malá
   velikost pro mobil (nejvýš 480 px) a že každý odkazovaný soubor existuje.
 - Porovná velikosti: AVIF, který není menší než WebP, je chyba (odeber ho).
