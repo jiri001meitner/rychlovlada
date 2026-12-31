@@ -48,8 +48,7 @@ jeho `SKILL.md` dříve, než začneš provádět změny.
   includy pro kontakt a otevírací dobu.
 - [`skills/aktualizace-frontend-knihoven/SKILL.md`](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md):
   Povýšení verzí Bootstrapu a šablony Clean Blog, kopírování do
-  `assets/vendor/`, úprava relativního importu v SCSS a výpočet SRI hashů pro
-  CDN.
+  `assets/vendor/`, úprava relativního importu v SCSS.
 
 Skill se řídí tímto souborem; při rozporu má přednost `AGENTS.md`.
 
@@ -119,11 +118,11 @@ ______________________________________________________________________
 
 Web **nepoužívá `node_modules` za běhu**:
 
-- **Vendorované v `assets/vendor/`**: Bootstrap 5 SCSS a Clean Blog šablona,
-  které se kompilují do `assets/main.css` přes `_sass/styles.scss`,
+- **Vendorované v `assets/vendor/`**: Bootstrap 5 a Clean Blog (SCSS se
+  kompiluje do `assets/main.css` přes `_sass/styles.scss`), Bootstrap JS
   a Font Awesome (CSS i písma ikon).
-- **Z CDN (jsDelivr)**: jen Bootstrap JS v `_includes/scripts.html` se
-  **striktním SRI hashem**. Písma včetně ikon z CDN nesmí.
+- **Z cizích serverů se nenačítá nic** (skripty, styly ani písma); jediná
+  výjimka je vlastní Matomo.
 - `package.json` slouží pouze jako záznam verzí.
 - **Vlastní skripty jsou v TypeScriptu** v `_ts/`; do `assets/*.js`
   (ignorováno gitem) je překládá `scripts/typescript/sestav.sh` v CI
@@ -191,8 +190,12 @@ Podle `~/weby/knowledge/standardy/fakta-projektu-sablona.md`, převzato
   (`_sass/_fonts.scss`); ikony Font Awesome z `assets/vendor/fontawesome/`.
   Google Fonts a jiné cizí služby písem jsou zakázané (rozhodl uživatel
   2026-12-31). Ověřuje `scripts/check.sh`
-- Schválené služby třetích stran: UNKNOWN
-- Analytika: UNKNOWN
+- Schválené služby třetích stran: NONE (Google Analytics, Microsoft Clarity
+  a jsDelivr odebrané, rozhodl uživatel 2026-12-31)
+- Analytika: vlastní Matomo bez cookies přes `https://m1.itislove.cz/`
+  (`idsite = 9`, `_ts/analytics.ts`), jen na ostré doméně
+- Oznámení vyhledávačům: IndexNow a Seznam po každém nasazení
+  (`notify-search-engines.yml`, adresy vybírá `scripts/zmenene-adresy.sh`)
 - Značky zástupného textu pro detekci při buildu: UNKNOWN
 - Platné právo nad rámec výchozího: UNKNOWN
 

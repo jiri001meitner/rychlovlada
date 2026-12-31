@@ -102,12 +102,12 @@ ______________________________________________________________________
 
 Web nepoužívá `node_modules` za běhu:
 
-- **Bootstrap 5 SCSS a Clean Blog** jsou vendorované v `assets/vendor/`.
+- **Bootstrap 5 (SCSS i JS) a Clean Blog** jsou vendorované v `assets/vendor/`.
 - **Kompilace SCSS:** Zajišťuje Dart Sass (`sass-embedded`).
 - **Písma a ikony:** Lora a Open Sans v `assets/fonts/`, Font Awesome
   v `assets/vendor/fontawesome/`; web je servíruje sám.
-- **CDN knihovny:** jen Bootstrap JS je odkazovaný z CDN se
-  striktním **SRI hashem** (Subresource Integrity).
+- **Cizí servery:** web z nich nenačítá nic. Návštěvnost měří vlastní
+  Matomo bez cookies (`_ts/analytics.ts`).
 - Postup aktualizace knihoven popisuje
   [skill
   `aktualizace-frontend-knihoven`](file:///home/medved/weby/rychlovlada/skills/aktualizace-frontend-knihoven/SKILL.md).

@@ -24,11 +24,12 @@ Projekt spojuje tři vrstvy, které mají různou povahu a životní cyklus:
   - Životní cyklus a změny: Úprava vzhledu, responzivity, layoutů stránek
 - **Sestavení a vendor**
   - Obsah: `Gemfile`, `assets/vendor/`, `package.json`, Dart Sass
-  - Životní cyklus a změny: Aktualizace Jekyllu, Bootstrapu, správa SRI hashů
+  - Životní cyklus a změny: Aktualizace Jekyllu a vendorovaných
+    knihoven
 
 Hranice mezi nimi je striktní: provozní data jsou oddělena od layoutu šablon
 a frontendové balíčky se nestahují v produkčním runtime z `node_modules`, ale
-jsou vendorovány nebo načítány z CDN se SRI hashem.
+jsou vendorovány v `assets/vendor/`.
 
 ______________________________________________________________________
 
@@ -159,8 +160,8 @@ assets/main.scss
    v `assets/vendor/`.
 1. **Vlastní písma:** Lora a Open Sans (`assets/fonts/`) i ikony Font Awesome
    (`assets/vendor/fontawesome/`) servíruje web sám.
-1. **CDN s kontrolou integrity (SRI):** JavaScript Bootstrapu se
-   načítá z jsDelivr s SHA-384 kontrolním hashem (`integrity="sha384-..."`).
+1. **Žádné cizí servery:** Bootstrap JS je v `assets/vendor/bootstrap/js/`,
+   návštěvnost měří vlastní Matomo (`_ts/analytics.ts`).
 1. **Dart Sass:** Projekt používá `sass-embedded` a `jekyll-sass-converter 3.x`.
 
 ______________________________________________________________________

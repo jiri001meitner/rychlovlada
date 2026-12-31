@@ -14,9 +14,6 @@ facebook_username: rychlovlada
 instagram_username:
 linkedin_username:
 
-# Add your google-analytics ID here to activate google analytics
-google_analytics:   G-382375003 # out your google-analytics code
-
 # Build settings
 markdown:           kramdown
 paginate:           5

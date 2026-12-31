@@ -1,6 +1,6 @@
 ---
 name: aktualizace-frontend-knihoven
-description: Postup aktualizace vendorovaných knihoven (Bootstrap, Clean Blog, Font Awesome) a CDN odkazu (Bootstrap JS) včetně výpočtu SRI hashe.
+description: Postup aktualizace vendorovaných knihoven (Bootstrap SCSS i JS, Clean Blog, Font Awesome) v assets/vendor/.
 metadata:
   guard:
     paths:
@@ -22,19 +22,19 @@ metadata:
 # Aktualizace frontendových knihoven
 
 Tento skill použij vždy, když se aktualizují závislosti Bootstrapu, šablony
-Clean Blog, ikon Font Awesome nebo Bootstrap JS z CDN.
+Clean Blog nebo ikon Font Awesome.
 
 ______________________________________________________________________
 
 ## 1. Architektura knihoven
 
-Web **nepoužívá `node_modules` za běhu.** Knihovny jsou na dvou místech:
+Web **nepoužívá `node_modules` za běhu** a z cizích serverů (CDN) nenačítá nic.
+Všechny knihovny jsou **vendorované v `assets/vendor/`**:
 
-1. **Vendorované v `assets/vendor/`** — Bootstrap SCSS a šablona Clean Blog
-   (kompilují se do `assets/main.css` přes `_sass/styles.scss`) a Font
-   Awesome (hotové CSS a písma ikon, odkazované z `_includes/head.html`).
-1. **Z CDN (jsDelivr)** — jen Bootstrap JS, odkazovaný
-   z `_includes/scripts.html` se **SRI hashem** (Subresource Integrity).
+- Bootstrap SCSS a šablona Clean Blog se kompilují do `assets/main.css` přes
+  `_sass/styles.scss`.
+- Bootstrap JS odkazuje `_includes/scripts.html`.
+- Font Awesome (hotové CSS a písma ikon) odkazuje `_includes/head.html`.
 
 `package.json` uvádí balíčky pouze jako **záznam verzí**, nic se z něj za běhu
 nesestavuje. Pouhé `npm update` nestačí.
@@ -61,6 +61,14 @@ To aktualizuje `package.json`, `package-lock.json` a stáhne soubory do
   cp -r node_modules/bootstrap/scss assets/vendor/bootstrap/
   ```
 
+- Bootstrap JS:
+
+  ```bash
+  cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js \
+    assets/vendor/bootstrap/js/
+  cp node_modules/bootstrap/LICENSE assets/vendor/bootstrap/
+  ```
+
 - Clean Blog SCSS a JS:
 
   ```bash
@@ -72,7 +80,7 @@ To aktualizuje `package.json`, `package-lock.json` a stáhne soubory do
     assets/vendor/startbootstrap-clean-blog/js/
   ```
 
-- Font Awesome (písma ikon musí jít z webu, ne z CDN):
+- Font Awesome (CSS a písma ikon):
 
   ```bash
   FA=node_modules/@fortawesome/fontawesome-free
@@ -97,27 +105,6 @@ Ve `scss/variables/_typography.scss` musí za `"Lora"` následovat
 `"Lora nahradni"` a za `"Open Sans"` `"Open Sans nahradni"` (náhrady
 s metrikami písem webu, `_sass/_fonts.scss`). Odkazy na Google Fonts ze
 šablony se nepřebírají.
-
-### Krok 4: Přepočítání SRI hashe pro CDN
-
-Pokud se mění verze na CDN (v `_includes/scripts.html`):
-
-1. Získej soubor (např. stažením z CDN nebo z `node_modules/`).
-1. Spočítej SHA-384 hash:
-
-   ```bash
-   openssl dgst -sha384 -binary <cesta-k-souboru> | openssl base64 -A
-   ```
-
-1. Do HTML vlož atribut:
-
-   ```html
-   integrity="sha384-<VYGENEROVANY_HASH>" crossorigin="anonymous"
-   ```
-
-1. **Ověř, že CDN reálně servíruje identický hash** (pomocí
-   `curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A`). Nesoulad
-   zablokuje načtení skriptu či stylů v prohlížeči.
 
 ______________________________________________________________________
 
