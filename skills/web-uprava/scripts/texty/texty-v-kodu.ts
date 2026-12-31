@@ -16,6 +16,8 @@ const ZAPIS = new Set(['textContent', 'innerText', 'innerHTML', 'ariaLabel', 'ti
 
 const PISMENO = /\p{L}/u;
 const DIAKRITIKA = /[ěščřžýáíéúůťďňĚŠČŘŽÝÁÍÉÚŮŤĎŇ]/;
+/** Strojový název (`send_inquiry`) není slovo. */
+const STROJOVY = /^[a-z0-9]+(_[a-z0-9]+)+$/;
 const DVE_SLOVA = /\p{L}{2,}[\s\u00a0]+\p{L}{2,}/u;
 
 export interface Nalez {
@@ -71,7 +73,7 @@ function projdi(kod: string, tsx: boolean, posun: number): Nalez[] {
       if (PISMENO.test(text)) pridej(uzel, text);
     } else if (ts.isStringLiteralLike(uzel) || ts.isTemplateHead(uzel) || ts.isTemplateMiddleOrTemplateTail(uzel)) {
       const text = uzel.text.replace(/<[^>]*>?/g, ' ');
-      const podezrely = (DIAKRITIKA.test(text) && /\p{L}{2}/u.test(text)) || DVE_SLOVA.test(text) || (PISMENO.test(text) && (lidska(uzel, zdroj) || zapis(uzel)));
+      const podezrely = (DIAKRITIKA.test(text) && /\p{L}{2}/u.test(text)) || DVE_SLOVA.test(text) || (PISMENO.test(text) && !STROJOVY.test(text) && (lidska(uzel, zdroj) || zapis(uzel)));
       if (podezrely && !mimoWeb(uzel, zdroj)) pridej(uzel, text);
     }
     ts.forEachChild(uzel, navstiv);

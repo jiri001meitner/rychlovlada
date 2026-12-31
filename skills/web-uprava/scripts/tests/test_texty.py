@@ -118,6 +118,11 @@ class TestTexty(unittest.TestCase):
         kod, vystup = spust({"src/data/en/web.ts": web % "Of {celkem}, {videt}"}, "--vse")
         self.assertEqual(kod, 0, vystup)
 
+    def test_strojovy_nazev(self) -> None:
+        """Název nástroje (`send_inquiry`) není text, jeho popis ano."""
+        self.assertEqual(spust({"src/client/n.ts": "export const N = { name: 'send_inquiry' };"}, "--vse")[0], 0)
+        self.nalez({"src/client/n.ts": "export const N = { title: 'Services' };"}, "„Services“", "--vse")
+
     def test_odkaz_na_udaj_jazyka(self) -> None:
         """Údaj ve vlastním jazyce je totéž místo, jiný údaj ne."""
         kod = "export const T = { t: `Tel. ${F.tel%s.cislo}` };\n"
