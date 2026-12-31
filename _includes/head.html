@@ -17,6 +17,10 @@
   <meta name="keywords" content="{% if page.keywords %}{{ page.keywords | escape }}, {{ site.keywords | escape }}{% else %}{{ site.keywords | escape }}{% endif %}">
   <link rel="preload" href="{{ "/assets/fonts/lora-400-700.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "/assets/fonts/open-sans-300-800.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {%- comment %} Kurzívou jsou jen řádky s datem článku; jinde by se písmo stahovalo zbytečně. {% endcomment %}
+  {%- if content contains 'class="post-meta"' or content contains 'class="meta"' %}
+  <link rel="preload" href="{{ "/assets/fonts/lora-italic-400-700.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
+  {%- endif %}
 
   <link rel="stylesheet" href="{{"/assets/main.css" | relative_url }}">
   <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">

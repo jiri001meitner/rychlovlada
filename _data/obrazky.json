@@ -3,8 +3,11 @@
     "soubor": "/img/opt/bg-about-wide-image-of-the-male-craftsma",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -15,8 +18,11 @@
     "soubor": "/img/opt/bg-contact-wide-depiction-of-a-modern-le",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -27,8 +33,11 @@
     "soubor": "/img/opt/bg-index-wide-image-of-a-workshop-where",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -39,8 +48,11 @@
     "soubor": "/img/opt/bg-posts-wide-image-showing-a-locksmith",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -51,8 +63,11 @@
     "soubor": "/img/opt/bg-sluzby-wide-image-of-a-male-leather-c",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -63,8 +78,11 @@
     "soubor": "/img/opt/2024-03-21-sirokouhly-obrazek-zobrazujic",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -75,8 +93,11 @@
     "soubor": "/img/opt/2024-07-08-sirokouhly-obraz-opravare-bot",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -87,8 +108,11 @@
     "soubor": "/img/opt/2024-11-05",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1792
     ],
     "sirka": 1792,
@@ -99,8 +123,11 @@
     "soubor": "/img/opt/2025-07-08",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1536
     ],
     "sirka": 1536,
@@ -111,8 +138,11 @@
     "soubor": "/img/opt/2025-07-12-sirokouhly-obraz-opravare-kte",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1536
     ],
     "sirka": 1536,
@@ -123,8 +153,11 @@
     "soubor": "/img/opt/2026-09-08-opravar-bot",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
+      1440,
       1536
     ],
     "sirka": 1536,
@@ -135,7 +168,9 @@
     "soubor": "/img/opt/winter-boots-3867775-1280",
     "sirky": [
       480,
+      640,
       800,
+      1000,
       1200,
       1280
     ],

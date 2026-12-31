@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "img" / "opt"
 DATA = ROOT / "_data" / "obrazky.json"
 MAGICK = shutil.which("magick") or "/usr/bin/magick"
-WIDTHS = (480, 800, 1200, 1792)
-QUALITY = {"avif": 50, "webp": 74}
+WIDTHS = (480, 640, 800, 1000, 1200, 1440, 1792)
+QUALITY = {"avif": 42, "webp": 74}
 REFERENCE = re.compile(r"""["'](/img/[^"'\n]+\.webp)["']""")
 
 
