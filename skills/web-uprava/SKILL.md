@@ -226,6 +226,13 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
   stránkami uskočit; po změně rozvržení nebo stylů jedné stránky spusť
   `kontrola_zahlavi.py URL URL …` přes všechny šablony včetně krátké
   stránky (v `spust_kontroly.sh` běží sama a přidá si `/404.html`).
+- **Přechod mezi stránkami bez probliknutí** (`architektura-a-vykon.md`,
+  Podpora prohlížečů a CSS): povinné u každého webu a každé stránky. Po změně
+  společných stylů nebo šablony spusť
+  `python3 -I skills/web-uprava/scripts/kontrola_prechodu.py dist`
+  (v `spust_kontroly.sh` běží nad sestaveným webem sama). Čte CSS, neměří:
+  probliknutí závisí na zátěži počítače. Aplikaci bez sestaveného webu
+  nevidí, tam pravidlo ověř čtením stylů.
 - **Pole s heslem** (`html-semantika.md`, Formuláře): `type="password"` jen
   pro heslo účtu; klíče, tokeny a PSK jsou textové pole maskované přes CSS
   s okem. Po změně formuláře nebo pole s tajemstvím spusť

@@ -106,6 +106,9 @@ chyběly, přestože jejich testy prošly.
 1. **Stálé záhlaví:** `html { scrollbar-gutter: stable }` a stejná šířka
    záhlaví na všech stránkách. Kontrola je povinná ve `verify`
    (běží v `check:pisma`).
+1. **Mezi stránkami nesmí probliknout prázdné pozadí:** do společných stylů
+   dej `@view-transition` podle `architektura-a-vykon.md` (Podpora
+   prohlížečů a CSS). Kontrola je povinná (běží v `check:pisma`).
 1. **Obrázky po obnovení stránky nesmí probliknout:** `otisky_medii.py`
    v `build`, `check:otisky` ve `verify`, `spust_mezipamet.sh` po přepnutí
    testu v `scripts/nasadit.sh` a trvalá mezipaměť adres s otiskem v roli
