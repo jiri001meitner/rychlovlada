@@ -106,6 +106,10 @@ chyběly, přestože jejich testy prošly.
 1. **Stálé záhlaví:** `html { scrollbar-gutter: stable }` a stejná šířka
    záhlaví na všech stránkách. Kontrola je povinná ve `verify`
    (běží v `check:pisma`).
+1. **Obrázky po obnovení stránky nesmí probliknout:** `otisky_medii.py`
+   v `build`, `check:otisky` ve `verify`, `spust_mezipamet.sh` po přepnutí
+   testu v `scripts/nasadit.sh` a trvalá mezipaměť adres s otiskem v roli
+   Caddy (skill `web-uprava`, oddíl 4).
 1. **Kontrola** patří do `verify` jako `check:zaklad`, po buildu:
 
 ```bash

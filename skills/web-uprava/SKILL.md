@@ -121,6 +121,17 @@ metadata:
         commands: ['kontrola_medii\.py', 'check:medii']
         message: "spusť kontrolu srcset/sizes, AVIF s náhradou WebP a předkomprese .zst/.br/.gz nad sestaveným webem (skill web-uprava, oddíl 4: kontrola_medii.py)"
       - paths:
+          - "**/postbuild.*"
+          - "**/build-images.*"
+          - {glob: "**/*.astro", contains: "<img\\b|<picture\\b|<ResponsivePicture\\b|loading="}
+          - {glob: "**/*.html", contains: "<img\\b|<picture\\b"}
+        commands: ['otisky_medii\.py', 'check:otisky']
+        message: "spusť kontrolu, že žádný obrázek po obnovení stránky neproblikne (skill web-uprava, oddíl 4: otisky_medii.py dist --kontrola, npm run check:otisky)"
+      - paths:
+          - "**/roles/*_web/templates/*.caddy.j2"
+        commands: ['spust_mezipamet\.sh', 'kontrola_mezipameti\.py']
+        message: "nasaď roli a spusť kontrolu mezipaměti na nasazeném webu (skill web-uprava, oddíl 4: spust_mezipamet.sh https://<test>/)"
+      - paths:
           - {glob: "**/*.html", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.html.j2", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
           - {glob: "**/*.astro", contains: "aria-live|aria-modal|aria-label|<dialog\\b|role=\"(dialog|alertdialog|alert|status|menu|tab|tablist)\""}
@@ -442,6 +453,30 @@ python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
 - Rozbalí každou variantu a porovná ji s originálem; zastaralá, poškozená
   nebo osiřelá varianta je chyba (potřebuje `node`).
 - Volby: `--jen-obrazky`, `--jen-komprese`.
+
+**Obrázky po obnovení neprobliknou** (pravidlo v `architektura-a-vykon.md`,
+Obrázky a média): platí pro každý obrázek, i budoucí. V šablonách se nic
+nepíše, doplní to sestavení po `llms_full.py` a před kompresí:
+
+```bash
+# build
+python3 -I skills/web-uprava/scripts/otisky_medii.py dist
+# check:otisky
+python3 -I skills/web-uprava/scripts/otisky_medii.py dist --kontrola
+bash skills/web-uprava/scripts/spust_mezipamet.sh https://test.example.cz/
+```
+
+- První příkaz dá obrázkům v HTML otisk obsahu (`?v=…`) a stránkám s líným
+  obrázkem skript `obrazky-hned`. Stálé adresy (sdílení, sitemapa, JSON-LD,
+  přesměrování) nemění. Obrázky, jejichž adresu skládá skript v prohlížeči,
+  nevidí: tu ber z atributu `data-*`.
+- **V testech projektu** druhý příkaz jako `npm run check:otisky` ve `verify`
+  a třetí v `scripts/nasadit.sh` po přepnutí testu (hlídá `check:zaklad`).
+- Třetí příkaz ověří hlavičky na serveru a ve Firefoxu a Chromiu obnovuje
+  stránky nahoře i uprostřed. Jen s adresou webu si stránky vybere ze
+  sitemapy. Místní server hlavičky nemá, proto jen nasazený web.
+- Caddy (role `*_web` v linuxadm, vzor `galerie_web`): `immutable` pro
+  `/_astro/*` a pro každý obrázek s neprázdným `v`, jinak `no-cache`.
 
 **Texty pro lidi a pro AI** (pravidla v `zakladni-pravidla.md`, oddíl
 Jazyk, a `ai-citelnost.md`): po změně obsahu stránek, SSOT s texty

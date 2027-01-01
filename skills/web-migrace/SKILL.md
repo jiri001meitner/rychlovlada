@@ -56,6 +56,10 @@ značka, oznámení vyhledávačům). Tady je jen to, co přidává starý web.
    s CSS a kontrasty automatickým testem. Roztroušené hodnoty ze starého
    motivu CMS v projektu nenechávej.
 
+1. Převzaté obrázky mají stálé názvy bez otisku. Trvalou mezipaměť jim podle
+   adresáře nedávej; otisk do adres na stránkách doplní sestavení
+   (`otisky_medii.py`, skill `web-uprava`, oddíl 4) a staré adresy zůstanou.
+
 ## 4. Kontrola
 
 ```bash

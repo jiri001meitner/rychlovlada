@@ -12,7 +12,7 @@ from pathlib import Path
 SKRIPT = Path(__file__).resolve().parent.parent / "kontrola_zakladu.py"
 VERIFY = " && ".join(
     f"npm run check:{k}"
-    for k in ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka", "texty")
+    for k in ("zaklad", "sitemap", "medii", "otisky", "rozdeleni", "axe", "pisma", "ctecka", "texty")
 )
 VERIFY_ZAHLAVI = json.dumps({"scripts": {"verify": VERIFY.replace("check:pisma", "check:zahlavi")}})
 PISMA = "- Určená písma: Archivo\n"
@@ -127,6 +127,16 @@ class TestZaklad(unittest.TestCase):
         for krok in ("check:pisma", "verify"):
             kod, vystup = spust({"scripts/nasadit.sh": f"npm run {krok}\n"})
             self.assertEqual(kod, 0, vystup)
+
+    def test_mezipamet_obrazku(self) -> None:
+        """Nasazení na test ověří blikání a stránka nemá obrázek bez otisku."""
+        nasazeni = "npm run verify\nprepnout_odkaz test x\n"
+        _, vystup = spust({"scripts/nasadit.sh": nasazeni})
+        self.assertIn("spust_mezipamet.sh", vystup)
+        kod, vystup = spust({"scripts/nasadit.sh": nasazeni + "bash spust_mezipamet.sh\n"})
+        self.assertEqual(kod, 0, vystup)
+        _, vystup = spust({"dist/a.webp": "x", "dist/index.html": '<img src="/a.webp">'})
+        self.assertIn("bez platného otisku", vystup)
 
     def test_texty_mimo_kod(self) -> None:
         """Kontrola textů musí hlídat celý web."""

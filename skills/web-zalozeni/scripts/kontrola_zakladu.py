@@ -18,9 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "web-uprava" / "scripts"))
 import externi_odkazy  # pylint: disable=wrong-import-position
 import kontrola_znacky  # pylint: disable=wrong-import-position
+import otisky_medii  # pylint: disable=wrong-import-position
 
 STARE_ADRESY = Path("src", "data", "wp_expected_urls.json")
-KONTROLY = ("zaklad", "sitemap", "medii", "rozdeleni", "axe", "pisma", "ctecka", "texty")
+KONTROLY = ("zaklad", "sitemap", "medii", "otisky", "rozdeleni", "axe", "pisma", "ctecka", "texty")
 # Věty z výchozího textu WordPressu; samotné „Gravatar“ smí stát i ve větě „nepoužíváme“.
 WP_ZASADY = re.compile(
     r"návštěvníci přidají komentář|zásady[^.]{0,40}služby Gravatar|nahráváte obrázky"
@@ -59,7 +60,7 @@ def kontrola_projektu(koren: Path, migrace: bool, meri: bool) -> list[str]:
     ]
     if chybi:
         nalezy.append("ve „verify“ chybí check:" + ", check:".join(chybi))
-    nalezy += kontrola_pisem(koren) + kontrola_textu(koren)
+    nalezy += kontrola_pisem(koren) + kontrola_textu(koren) + kontrola_mezipameti(koren)
     return nalezy + (kontrola_adres(koren) if migrace else []) + kontrola_oznameni(koren)
 
 
@@ -75,6 +76,14 @@ def kontrola_pisem(koren: Path) -> list[str]:
     if nasazeni.is_file() and not re.search(r"npm run (?:verify|check:pisma)\b", prikazy):
         nalezy.append("scripts/nasadit.sh před nahráním nespouští npm run check:pisma")
     return nalezy
+
+
+def kontrola_mezipameti(koren: Path) -> list[str]:
+    """Blikání obrázků se musí ověřit i na nasazeném webu."""
+    nasazeni = re.sub(r"(?m)^\s*#.*$", "", text(koren / "scripts" / "nasadit.sh"))
+    if "prepnout_odkaz test" in nasazeni and "spust_mezipamet.sh" not in nasazeni:
+        return ["scripts/nasadit.sh po přepnutí testu nespouští spust_mezipamet.sh"]
+    return []
 
 
 def kontrola_textu(koren: Path) -> list[str]:
@@ -151,7 +160,7 @@ def main() -> int:
     meri = any("_paq" in text(s) for p in ("*.js", "*.html") for s in dist.rglob(p))
     migrace = args.migrace or (koren / STARE_ADRESY).is_file()
     nalezy = kontrola_projektu(koren, migrace, meri) + kontrola_stranek(dist, meri)
-    nalezy += externi_odkazy.nalezy(dist)
+    nalezy += externi_odkazy.nalezy(dist) + otisky_medii.nalezy(dist)
     for nalez in nalezy:
         print(f"kontrola_zakladu: FAIL {nalez}")
     print(f"kontrola_zakladu: {'FAIL' if nalezy else 'PASS'} ({koren.name}, nálezů {len(nalezy)})")
