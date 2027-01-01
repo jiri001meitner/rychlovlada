@@ -22,22 +22,45 @@ OBNOVENI = 3
 MERENI_MS = 400
 NEJVYS_STRANEK = 8
 MISTA = (0, 0.5)
+# I zlomek pixelu se po zaokrouhlení ukáže jako poskočení o celý pixel.
+POSUN_PX = 0.05
 # Stav se čte hned po vykreslení snímku (zpráva odeslaná z requestAnimationFrame).
 MERIC = f"""(() => {{
   const snimky = (window.__snimky = []);
+  const polohy = new Map();
+  const posuny = (window.__posuny = []);
   const videt = (i) => {{
     const r = i.getBoundingClientRect();
     return r.width > 40 && r.height > 20 && r.top < innerHeight && r.bottom > 0;
   }};
   const kanal = new MessageChannel();
+  const obrazky = () => [...document.images].filter((i) =>
+    (i.currentSrc.startsWith(location.origin) || i.getAttribute('src')?.startsWith('/')) && videt(i));
+  const zmerit = () => {{
+    // Dokud se HTML čte, řádky mřížky teprve přibývají; to není posun obrázku.
+    if (document.readyState === 'loading') return;
+    for (const i of obrazky()) {{
+      const y = i.getBoundingClientRect().top + scrollY;
+      const rozdil = y - (polohy.get(i) ?? y);
+      if (Math.abs(rozdil) > {POSUN_PX}) posuny.push(`${{i.getAttribute('src')}} o ${{rozdil.toFixed(2)}} px`);
+      polohy.set(i, y);
+    }}
+  }};
   const zapsat = () => {{
-    const vse = [...document.images].filter((i) => i.currentSrc.startsWith(location.origin)
-      || i.getAttribute('src')?.startsWith('/')).filter(videt);
+    zmerit();
+    const vse = obrazky();
     if (vse.length) snimky.push(vse.filter((i) => !i.complete || !i.naturalWidth)
       .map((i) => i.getAttribute('src')));
   }};
   kanal.port1.onmessage = zapsat;
+  // ResizeObserver běží po všech requestAnimationFrame těsně před vykreslením:
+  // měří se to, co návštěvník uvidí, ne mezistav uvnitř snímku.
+  const sonda = document.createElement('div');
+  sonda.style.cssText = 'position:fixed;visibility:hidden;height:1px;width:1px';
+  new ResizeObserver(zmerit).observe(sonda);
   const krok = () => {{
+    if (!sonda.isConnected) document.documentElement.append(sonda);
+    sonda.style.width = sonda.style.width === '1px' ? '2px' : '1px';
     kanal.port2.postMessage(0);
     if (performance.now() < {MERENI_MS}) requestAnimationFrame(krok);
   }};
@@ -75,7 +98,7 @@ def hlavicky(http: APIRequestContext, adresa: str) -> list[str]:
 
 
 def blikani(stranka: Page, adresa: str, misto: float) -> list[str]:
-    """Nález, když po většině obnovení chybí viditelné obrázky.
+    """Nález, když po většině obnovení viditelné obrázky chybí nebo se pohnou.
 
     `misto` je poloha na stránce (0 = nahoře, 1 = dole): líné obrázky níž na
     stránce se chovají jinak než první řada.
@@ -83,7 +106,8 @@ def blikani(stranka: Page, adresa: str, misto: float) -> list[str]:
     stranka.evaluate("(m) => scrollTo(0, m * document.documentElement.scrollHeight)", misto)
     stranka.wait_for_timeout(MERENI_MS)
     spatne: list[str] = []
-    pocet = 0
+    posuny: list[str] = []
+    pocet = posunute = 0
     for _ in range(OBNOVENI):
         stranka.reload(wait_until="load")
         stranka.wait_for_timeout(MERENI_MS)
@@ -91,11 +115,15 @@ def blikani(stranka: Page, adresa: str, misto: float) -> list[str]:
         if prazdne:
             pocet += 1
             spatne = prazdne[-1]
-    if pocet * 2 <= OBNOVENI:
-        return []
-    return [
-        f"{adresa}: obrázky po obnovení probliknou ({pocet}/{OBNOVENI}, místo {misto:.0%}), např. {spatne[0]}"
-    ]
+        if posun := stranka.evaluate("window.__posuny"):
+            posunute += 1
+            posuny = posun
+    nalezy = []
+    for kolik, co, priklad in ((pocet, "probliknou", spatne), (posunute, "poskočí", posuny)):
+        if kolik * 2 > OBNOVENI:
+            kde = f"{kolik}/{OBNOVENI}, místo {misto:.0%}"
+            nalezy.append(f"{adresa}: obrázky po obnovení {co} ({kde}), např. {priklad[0]}")
+    return nalezy
 
 
 def ze_sitemapy(web: str) -> list[str]:

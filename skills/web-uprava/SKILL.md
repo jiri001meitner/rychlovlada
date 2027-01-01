@@ -244,8 +244,8 @@ python3 -m venv /tmp/pwvenv && /tmp/pwvenv/bin/pip install -q playwright
   `scripts/requirements.txt` v `~/.cache/web-kontroly`):
   `bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "…"
   --pages "/ /cs/"`
-  jako `npm run check:pisma` ve `verify` a v `scripts/nasadit.sh` mezi
-  sestavením a nahráním na server (hlídá `check:zaklad`). Text s písmem bez
+  jako `npm run check:pisma` ve `verify` a v `scripts/nasadit.sh` po
+  přepnutí testu (hlídá `check:zaklad`). Text s písmem bez
   souboru na webu (`system-ui`, `monospace` …) je chyba bez výjimky,
   oprav ho ve webu. Určená písma, vlastní CDN a schválené
   služby ber z faktů projektu. Chybí-li krok v testech projektu, nahlas to
@@ -454,9 +454,10 @@ python3 -I skills/web-uprava/scripts/kontrola_medii.py dist
   nebo osiřelá varianta je chyba (potřebuje `node`).
 - Volby: `--jen-obrazky`, `--jen-komprese`.
 
-**Obrázky po obnovení neprobliknou** (pravidlo v `architektura-a-vykon.md`,
-Obrázky a média): platí pro každý obrázek, i budoucí. V šablonách se nic
-nepíše, doplní to sestavení po `llms_full.py` a před kompresí:
+**Obrázky po obnovení neprobliknou ani neposkočí** (pravidlo v
+`architektura-a-vykon.md`, Obrázky a média): platí pro každý obrázek, i budoucí.
+V šablonách se nic nepíše, doplní to sestavení po `llms_full.py` a před
+kompresí:
 
 ```bash
 # build
@@ -473,8 +474,9 @@ bash skills/web-uprava/scripts/spust_mezipamet.sh https://test.example.cz/
 - **V testech projektu** druhý příkaz jako `npm run check:otisky` ve `verify`
   a třetí v `scripts/nasadit.sh` po přepnutí testu (hlídá `check:zaklad`).
 - Třetí příkaz ověří hlavičky na serveru a ve Firefoxu a Chromiu obnovuje
-  stránky nahoře i uprostřed. Jen s adresou webu si stránky vybere ze
-  sitemapy. Místní server hlavičky nemá, proto jen nasazený web.
+  stránky nahoře i uprostřed: viditelný obrázek nesmí chybět ani se pohnout. Jen
+  s adresou webu si stránky vybere ze sitemapy. Místní server hlavičky nemá,
+  proto jen nasazený web.
 - Caddy (role `*_web` v linuxadm, vzor `galerie_web`): `immutable` pro
   `/_astro/*` a pro každý obrázek s neprázdným `v`, jinak `no-cache`.
 

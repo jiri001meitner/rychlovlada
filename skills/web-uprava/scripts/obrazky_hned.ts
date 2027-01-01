@@ -1,13 +1,28 @@
 /// <reference lib="dom" />
-// Líný obrázek z mezipaměti Firefox vykreslí až po prvním snímku a stránka po
-// obnovení problikne. Obrázky v okně se proto před každým vykreslením během
-// načítání přepnou na okamžité. Vkládá ho otisky_medii.py.
+// Stránka po obnovení neproblikne a obrázky neposkočí. Běží před každým
+// vykreslením, než se stránka načte. Vkládá ho otisky_medii.py.
 (() => {
+  const hotove = new WeakSet();
   const krok = () => {
-    for (const obrazek of document.images) {
-      if (obrazek.loading !== 'lazy') continue;
+    // Poměr stran z atributů width a height platí i po načtení. Zmenšený
+    // soubor ho má zaokrouhlený a zlomky pixelů by posunuly celou stránku.
+    // Nejdřív vše přečíst, pak zapsat: střídání by pokaždé přepočítalo styly.
+    const nove = [...document.images].filter((obrazek) => !hotove.has(obrazek));
+    const pomery = nove.map((obrazek) => getComputedStyle(obrazek).aspectRatio);
+    nove.forEach((obrazek, i) => {
+      hotove.add(obrazek);
+      const pomer = pomery[i] ?? '';
+      const vlastni = obrazek.parentElement?.querySelector(':scope > source[width]');
+      if (pomer.startsWith('auto ') && !vlastni) obrazek.style.aspectRatio = pomer.slice(5);
+    });
+    // Líný obrázek z mezipaměti Firefox vykreslí až po prvním snímku. Je-li
+    // v okně, načte se hned; ostatní zůstanou líné.
+    const videt = [...document.images].filter((obrazek) => {
+      if (obrazek.loading !== 'lazy') return false;
       const { width, top, bottom } = obrazek.getBoundingClientRect();
-      if (!width || top > innerHeight || bottom < 0) continue;
+      return width > 0 && top <= innerHeight && bottom >= 0;
+    });
+    for (const obrazek of videt) {
       obrazek.decoding = 'sync';
       obrazek.loading = 'eager';
     }

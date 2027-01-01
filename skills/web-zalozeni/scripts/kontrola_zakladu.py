@@ -73,8 +73,8 @@ def kontrola_pisem(koren: Path) -> list[str]:
         nalezy.append("AGENTS.md neuvádí „Určená písma“; každý text musí mít písmo ze souboru webu")
     nasazeni = koren / "scripts" / "nasadit.sh"
     prikazy = re.sub(r"(?m)^\s*#.*$", "", text(nasazeni))
-    if nasazeni.is_file() and not re.search(r"npm run (?:verify|check:pisma)\b", prikazy):
-        nalezy.append("scripts/nasadit.sh před nahráním nespouští npm run check:pisma")
+    if nasazeni.is_file() and not re.search(r"\b(?:npm run verify|check:pisma)\b", prikazy):
+        nalezy.append("scripts/nasadit.sh nespouští kontrolu check:pisma")
     return nalezy
 
 
