@@ -49,6 +49,18 @@ header.masthead {
   block-size: auto;
 }
 
+// Stará stránka zůstane vidět, dokud není nová připravená: Firefox jinak
+// mezi stránkami problikne prázdným pozadím. Přechod je bez animace.
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+}
+
 // Odkaz pro klávesnici: po fokusu nad menu.
 .preskocit:focus {
   position: fixed;
