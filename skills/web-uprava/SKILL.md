@@ -390,6 +390,19 @@ bash skills/web-uprava/scripts/spust_ctecku.sh dist --scenar e2e/ctecka.json
 - **V testech projektu** jako `npm run check:ctecka` ve `verify`. Chybí-li
   v projektu, nahlas to a doplň ho.
 
+**Jediné sestavení** (pravidla v `architektura-a-vykon.md`, Sestavení
+a vydání): po změně `package.json`, `astro.config.*`, `robots.txt` nebo
+odkazů v textech spusť nad sestaveným webem
+
+```bash
+python3 -I skills/web-uprava/scripts/kontrola_sestaveni.py dist
+```
+
+- Hlásí druhý příkaz sestavení, adresu webu mimo data, vydání, které nejde na
+  ostrý web (`noindex`, `Disallow: /`), a odkaz nebo soubor vlastního webu
+  zapsaný i s doménou.
+- **V testech projektu** běží sama jako součást `check:pisma`.
+
 **`llms.txt` a `llms-full.txt`** (pravidla v `ai-citelnost.md`): `llms.txt`
 generuje projekt ze SSOT, `llms-full.txt` vzniká po buildu a před
 kompresí ze sestaveného HTML. Kontrola patří do `verify` projektu:
@@ -397,11 +410,10 @@ kompresí ze sestaveného HTML. Kontrola patří do `verify` projektu:
 ```bash
 # build, před kompresí
 python3 -I skills/web-uprava/scripts/llms_full.py dist
-# verify (staging build: --staging)
+# verify
 python3 -I skills/web-uprava/scripts/kontrola_llms.py dist
 ```
 
-- Spouštěj nad produkčním buildem (kanonický origin v odkazech).
 - Kontrola hlídá formát obou souborů, odkazy na existující stránky ze
   sitemap, přístup robotů AI v `robots.txt` a `noai` ve stránkách.
   Hlavičku `X-Robots-Tag` a blokování v infrastruktuře neověří: to je
