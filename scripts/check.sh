@@ -14,15 +14,13 @@ main() {
   local root
   root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
   python3 "${root}/scripts/agent_guard/guard_project_check.py" "${root}" "$@"
-  bash "${root}/scripts/typescript/sestav.sh" "${root}/_ts/tsconfig.json" "${root}/assets"
   local site
   site="$(mktemp -d)"
   local result=0
-  (cd -- "${root}" && bundle exec jekyll build --quiet -d "${site}") || result=$?
+  bash "${root}/scripts/sestavit.sh" "${site}" || result=$?
   if [[ "${result}" -eq 0 ]]; then
-    python3 -I "${root}/skills/web-uprava/scripts/llms_full.py" "${site}" || result=$?
     python3 -I "${root}/skills/web-uprava/scripts/kontrola_llms.py" "${site}" || result=$?
-    python3 -I "${root}/skills/web-uprava/scripts/externi_odkazy.py" "${site}" || result=$?
+    python3 -I "${root}/skills/web-uprava/scripts/otisky_medii.py" "${site}" --kontrola || result=$?
     python3 "${root}/scripts/obrazky.py" --kontrola || result=$?
     python3 -I "${root}/skills/web-uprava/scripts/kontrola_medii.py" "${site}" --jen-obrazky || result=$?
     bash "${root}/skills/web-uprava/scripts/spust_kontroly.sh" "${site}" --expect "Lora,Open Sans" \
