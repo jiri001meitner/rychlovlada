@@ -109,6 +109,9 @@ chyběly, přestože jejich testy prošly.
 1. **Mezi stránkami nesmí probliknout prázdné pozadí:** do společných stylů
    dej `@view-transition` podle `architektura-a-vykon.md` (Podpora
    prohlížečů a CSS). Kontrola je povinná (běží v `check:pisma`).
+1. **Jediné sestavení:** jen `npm run build`, adresa webu jen v datech, test
+   i ostrý web dostanou totéž vydání (`architektura-a-vykon.md`, Sestavení
+   a vydání). Kontrola je povinná (běží v `check:pisma`).
 1. **Obrázky po obnovení stránky nesmí probliknout:** `otisky_medii.py`
    v `build`, `check:otisky` ve `verify`, `spust_mezipamet.sh` po přepnutí
    testu v `scripts/nasadit.sh` a trvalá mezipaměť adres s otiskem v roli

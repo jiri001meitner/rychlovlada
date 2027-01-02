@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kontrola písem, původu zdrojů, přetékání do strany, polohy záhlaví, přechodu mezi stránkami a polí s heslem nad sestaveným webem (skill web-uprava, oddíl 4).
+# Kontrola písem, původu zdrojů, přetékání do strany, polohy záhlaví, přechodu mezi stránkami, jediného sestavení a polí s heslem nad sestaveným webem (skill web-uprava, oddíl 4).
 # Pro testy projektu (npm run verify, scripts/check.sh):
 #
 #   bash skills/web-uprava/scripts/spust_kontroly.sh dist --expect "Archivo,Martian Mono" \
@@ -118,6 +118,8 @@ main() {
   [[ -z "${dist:-}" ]] || "$python" "$here/kontrola_hesel.py" "$dist" || status=1
   # Mezi stránkami nesmí probliknout prázdné pozadí (architektura-a-vykon.md)
   [[ -z "${dist:-}" ]] || "$python" "$here/kontrola_prechodu.py" "$dist" || status=1
+  # Jedno sestavení pro test i ostrý web, adresa jen v datech (tamtéž, Sestavení a vydání)
+  [[ -z "${dist:-}" ]] || "$python" "$here/kontrola_sestaveni.py" "$dist" || status=1
   return "$status"
 }
 

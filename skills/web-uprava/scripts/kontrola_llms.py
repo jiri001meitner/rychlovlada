@@ -10,10 +10,7 @@ Pravidla jsou ve standardu ai-citelnost.md. Kontroluje:
 - robots.txt: roboti AI (roboti_ai.json) smějí na každou hlavní stránku i na oba soubory,
 - žádná stránka nemá `noai` / `noimageai` v meta robots.
 
-    python3 -I skills/web-uprava/scripts/kontrola_llms.py dist [--staging]
-
---staging: build pro staging, jehož robots.txt záměrně zakazuje vše; kontrola
-robotů se přeskočí a hlásí NOT TESTED (proveď ji nad produkčním buildem).
+    python3 -I skills/web-uprava/scripts/kontrola_llms.py dist
 
 Návratový kód 1 při porušení. Jen standardní knihovna.
 """
@@ -110,8 +107,6 @@ def kontrola_robotu(dist: Path, adresy: list[str], chyby: list[str]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("dist", type=Path, help="adresář sestaveného webu")
-    parser.add_argument("--staging", action="store_true",
-                        help="neprodukční build: kontrola robots.txt se přeskočí (NOT TESTED)")
     args = parser.parse_args()
     dist: Path = args.dist
     chyby: list[str] = []
@@ -130,10 +125,7 @@ def main() -> int:
         kontrola_odkazu(dist, llms, web, chyby)
         kontrola_full(dist, llms, chyby)
         adresy = [u for _, u in odkazy] + [f"{web}/llms.txt", f"{web}/llms-full.txt"]
-        if args.staging:
-            print("kontrola_llms: NOT TESTED robots.txt (staging build), ověř nad produkčním")
-        else:
-            kontrola_robotu(dist, adresy, chyby)
+        kontrola_robotu(dist, adresy, chyby)
     for chyba in chyby:
         print(f"kontrola_llms: FAIL {chyba}", file=sys.stderr)
     if not chyby:
